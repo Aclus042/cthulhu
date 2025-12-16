@@ -1,0 +1,1683 @@
+/* ============================================
+   CALL OF CTHULHU — ESTILOS PRINCIPAIS
+   Componentes base: Cards, Forms, Buttons
+   Estética: Dossiê Investigativo
+   ============================================ */
+
+/* ============================================
+   LAYOUT PRINCIPAL
+   ============================================ */
+
+.main-content {
+    margin-top: var(--navbar-height);
+    min-height: calc(100vh - var(--navbar-height));
+    padding: var(--spacing-xl) var(--spacing-lg);
+    max-width: var(--max-content-width);
+    margin-left: auto;
+    margin-right: auto;
+    
+    /* Luz suave do centro */
+    position: relative;
+}
+
+/* Iluminação central sutil */
+.main-content::before {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 100vh;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+        ellipse 60% 50% at 50% 30%,
+        rgba(232, 169, 70, 0.04) 0%,
+        transparent 70%
+    );
+    pointer-events: none;
+    z-index: -1;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--max-content-width);
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+}
+
+/* ============================================
+   CARDS — DOCUMENTOS E DOSSIÊS
+   ============================================ */
+
+.card {
+    position: relative;
+    background: var(--color-bg-card);
+    background-color: var(--color-bg-card-solid);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    
+    /* Sombra profunda */
+    box-shadow: var(--shadow-soft);
+    
+    /* Transição suave */
+    transition: 
+        box-shadow var(--transition-normal),
+        border-color var(--transition-normal),
+        transform var(--transition-slow);
+}
+
+/* Efeito de iluminação ao hover */
+.card:hover {
+    box-shadow: 
+        var(--shadow-deep),
+        var(--glow-candle);
+    border-color: var(--color-border-glow);
+}
+
+/* Textura de papel no card */
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.015;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Borda superior — marca de lampião */
+.card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--spacing-lg);
+    right: var(--spacing-lg);
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(232, 169, 70, 0.15) 20%,
+        rgba(232, 169, 70, 0.25) 50%,
+        rgba(232, 169, 70, 0.15) 80%,
+        transparent 100%
+    );
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-muted);
+    gap: var(--spacing-md);
+}
+
+.card-title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.card-title .icon {
+    font-size: var(--font-size-xl);
+    opacity: 0.8;
+}
+
+.card-body {
+    color: var(--color-text-secondary);
+    position: relative;
+}
+
+.card-footer {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border-muted);
+}
+
+/* === Card Especial — Cosmic (destaque) === */
+.card-cosmic {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(232, 169, 70, 0.2);
+}
+
+.card-cosmic::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--color-ember) 15%,
+        var(--color-lantern) 35%,
+        var(--color-flame) 50%,
+        var(--color-lantern) 65%,
+        var(--color-ember) 85%,
+        transparent 100%
+    );
+    opacity: 0.7;
+}
+
+/* Glow sutil no card cosmic */
+.card-cosmic::before {
+    background: radial-gradient(
+        ellipse 80% 40% at 50% 0%,
+        rgba(232, 169, 70, 0.08) 0%,
+        transparent 60%
+    );
+    opacity: 1;
+}
+
+/* ============================================
+   GRIDS — LAYOUT RESPONSIVO
+   ============================================ */
+
+.grid {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.grid-auto {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+@media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   FORMULÁRIOS — CAMPOS DE ANOTAÇÃO
+   Parecem preenchidos à mão, marcados
+   ============================================ */
+
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-label {
+    display: block;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+}
+
+/* === Campos de Input Base === */
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-base);
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    
+    /* Transição suave */
+    transition: 
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+/* Foco — Iluminação quente */
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-color: var(--color-amber);
+    box-shadow: 
+        0 0 0 3px rgba(232, 169, 70, 0.1),
+        var(--glow-focus);
+    outline: none;
+    background: rgba(26, 23, 20, 0.8);
+}
+
+/* Hover sutil */
+.form-input:hover:not(:focus),
+.form-select:hover:not(:focus),
+.form-textarea:hover:not(:focus) {
+    border-color: rgba(212, 196, 168, 0.25);
+}
+
+.form-input::placeholder {
+    color: var(--color-text-faded);
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.form-textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: var(--line-height-relaxed);
+}
+
+/* === Variações de tamanho === */
+.form-input-sm {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+}
+
+.form-select-sm {
+    padding: var(--spacing-xs) var(--spacing-xl) var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+}
+
+.form-input-number {
+    width: 70px;
+    text-align: center;
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 1px;
+}
+
+/* === Input inline com label === */
+.form-inline {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.form-inline .form-label {
+    margin-bottom: 0;
+    white-space: nowrap;
+    text-transform: none;
+}
+
+/* === Select === */
+.form-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a89880' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--spacing-sm) center;
+    padding-right: var(--spacing-xl);
+}
+
+/* === Checkbox e Radio === */
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    color: var(--color-text-secondary);
+}
+
+.form-check input[type="checkbox"],
+.form-check input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-amber);
+    cursor: pointer;
+}
+
+/* ============================================
+   BOTÕES — DISCRETOS E ELEGANTES
+   ============================================ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-base);
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    white-space: nowrap;
+    
+    /* Transição suave */
+    transition: 
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* === Botão Primário — Âmbar === */
+.btn-primary {
+    background: linear-gradient(
+        180deg,
+        var(--color-lantern) 0%,
+        var(--color-candle) 100%
+    );
+    color: var(--color-obsidian);
+    border-color: var(--color-candle);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(
+        180deg,
+        var(--color-flame) 0%,
+        var(--color-lantern) 100%
+    );
+    box-shadow: var(--glow-candle);
+    transform: translateY(-1px);
+}
+
+/* === Botão Secundário === */
+.btn-secondary {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border-color: var(--color-border-default);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--color-parchment-dark);
+    color: var(--color-text-primary);
+    border-color: rgba(212, 196, 168, 0.3);
+}
+
+/* === Botão Danger (sangue seco) === */
+.btn-danger {
+    background: var(--color-blood-dried);
+    color: var(--color-parchment);
+    border-color: var(--color-blood-fresh);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--color-blood-fresh);
+    box-shadow: 0 0 15px rgba(139, 58, 58, 0.3);
+}
+
+/* === Botão Ghost === */
+.btn-ghost {
+    background: transparent;
+    color: var(--color-text-muted);
+    border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+    background: rgba(212, 196, 168, 0.08);
+    color: var(--color-text-primary);
+}
+
+/* === Botão Ícone === */
+.btn-icon {
+    padding: var(--spacing-sm);
+    background: transparent;
+    border: none;
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    transition: 
+        background var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.btn-icon:hover {
+    background: rgba(232, 169, 70, 0.1);
+    color: var(--color-flame);
+}
+
+/* === Tamanhos === */
+.btn-sm {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-xs);
+}
+
+.btn-lg {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: var(--font-size-base);
+}
+
+/* === Grupo de botões === */
+.btn-group {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+/* ============================================
+   BADGES — MARCADORES DISCRETOS
+   ============================================ */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--spacing-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-mono);
+    letter-spacing: 0.5px;
+    border-radius: var(--radius-sm);
+    background: rgba(212, 196, 168, 0.1);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.badge-primary {
+    background: rgba(232, 169, 70, 0.15);
+    color: var(--color-amber);
+    border-color: rgba(232, 169, 70, 0.2);
+}
+
+.badge-success {
+    background: var(--color-sanity-bg);
+    color: #7a9a7a;
+    border-color: rgba(74, 106, 74, 0.3);
+}
+
+.badge-warning {
+    background: var(--color-luck-bg);
+    color: var(--color-gold-old);
+    border-color: rgba(154, 107, 40, 0.3);
+}
+
+.badge-danger {
+    background: var(--color-hp-bg);
+    color: var(--color-blood-fresh);
+    border-color: rgba(139, 58, 58, 0.3);
+}
+
+/* ============================================
+   TABELAS — REGISTROS E LISTAGENS
+   Linhas espaçadas, separadores sutis
+   ============================================ */
+
+.table-container {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-secondary);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border-muted);
+}
+
+.table th {
+    background: var(--color-bg-tertiary);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-wide);
+    white-space: nowrap;
+}
+
+.table tbody tr {
+    transition: 
+        background-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+/* Hover revela mais luz */
+.table tbody tr:hover {
+    background: rgba(232, 169, 70, 0.05);
+    box-shadow: inset 0 0 30px rgba(232, 169, 70, 0.03);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ============================================
+   COMBAT TABLE — ESTILO ESPECIAL
+   ============================================ */
+
+.combat-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-secondary);
+}
+
+.combat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.combat-table th,
+.combat-table td {
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border-muted);
+}
+
+.combat-table th {
+    background: var(--color-bg-tertiary);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.combat-table tbody tr {
+    transition: all var(--transition-fast);
+}
+
+.combat-table tbody tr:hover {
+    background: rgba(232, 169, 70, 0.06);
+}
+
+.combat-table .weapon-name {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+}
+
+.combat-table .damage-cell {
+    font-family: var(--font-family-mono);
+    color: var(--color-blood-fresh);
+    font-weight: var(--font-weight-medium);
+}
+
+.combat-table .value-regular {
+    color: var(--color-text-primary);
+    font-family: var(--font-family-mono);
+}
+
+.combat-table .value-hard {
+    color: var(--color-amber);
+    font-family: var(--font-family-mono);
+}
+
+.combat-table .value-extreme {
+    color: var(--color-blood-fresh);
+    font-family: var(--font-family-mono);
+}
+
+/* ============================================
+   TABS — ABAS DE NAVEGAÇÃO
+   ============================================ */
+
+.tabs-header {
+    display: flex;
+    gap: var(--spacing-xs);
+    border-bottom: 1px solid var(--color-border-muted);
+    margin-bottom: var(--spacing-md);
+}
+
+.tab-btn {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    position: relative;
+    bottom: -1px;
+}
+
+.tab-btn:hover {
+    color: var(--color-text-secondary);
+}
+
+.tab-btn.active {
+    color: var(--color-flame);
+    border-bottom-color: var(--color-amber);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn var(--transition-normal) ease-out;
+}
+
+/* ============================================
+   EMPTY STATE — ESTADO VAZIO
+   ============================================ */
+
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    color: var(--color-text-muted);
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: var(--spacing-md);
+    opacity: 0.5;
+}
+
+.empty-state-title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.empty-state-text {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* ============================================
+   MODAL — OVERLAY
+   ============================================ */
+
+.modal-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-lg);
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(10, 9, 8, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    position: relative;
+    background: var(--color-bg-card-solid);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-abyss);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-bottom: 1px solid var(--color-border-muted);
+}
+
+.modal-title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+}
+
+.modal-close {
+    font-size: var(--font-size-2xl);
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--spacing-xs);
+    line-height: 1;
+    transition: color var(--transition-fast);
+}
+
+.modal-close:hover {
+    color: var(--color-text-primary);
+}
+
+.modal-body {
+    padding: var(--spacing-lg);
+}
+
+.modal-footer {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: 1px solid var(--color-border-muted);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+}
+
+/* ============================================
+   TOAST NOTIFICATIONS
+   ============================================ */
+
+.toast-container {
+    position: fixed;
+    bottom: var(--spacing-xl);
+    right: var(--spacing-xl);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-deep);
+    animation: toastSlideIn var(--transition-normal) ease-out;
+    max-width: 350px;
+}
+
+.toast-success {
+    border-left: 3px solid #5a8a5a;
+}
+
+.toast-error {
+    border-left: 3px solid var(--color-blood-fresh);
+}
+
+.toast-warning {
+    border-left: 3px solid var(--color-gold-old);
+}
+
+.toast-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.toast-message {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+/* ============================================
+   SECTION TITLES
+   ============================================ */
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-default);
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        var(--color-flame) 0%,
+        transparent 100%
+    );
+}
+
+.section-title .icon {
+    font-size: var(--font-size-2xl);
+    opacity: 0.7;
+}
+
+.section-title h2 {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: var(--spacing-md);
+    }
+    
+    .card {
+        padding: var(--spacing-md);
+    }
+    
+    .section-title h2 {
+        font-size: var(--font-size-xl);
+    }
+}
+
+@media (max-width: 480px) {
+    .toast-container {
+        left: var(--spacing-md);
+        right: var(--spacing-md);
+        bottom: var(--spacing-md);
+    }
+    
+    .toast {
+        max-width: 100%;
+    }
+}
+
+/* ============================================
+   INPUT NUMÉRICO COM CONTROLES +/- ELEGANTES
+   Substituição completa de inputs genéricos
+   ============================================ */
+
+.number-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    
+    transition: 
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.number-control:hover {
+    border-color: rgba(212, 196, 168, 0.25);
+}
+
+.number-control:focus-within {
+    border-color: var(--color-amber);
+    box-shadow: 
+        0 0 0 3px rgba(232, 169, 70, 0.1),
+        var(--glow-focus);
+}
+
+/* Botões +/- integrados */
+.number-control__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    user-select: none;
+    
+    transition: 
+        background var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.number-control__btn:hover {
+    background: rgba(232, 169, 70, 0.1);
+    color: var(--color-flame);
+}
+
+.number-control__btn:active {
+    transform: scale(0.95);
+    background: rgba(232, 169, 70, 0.15);
+}
+
+.number-control__btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Campo de input central */
+.number-control__input {
+    width: 50px;
+    height: 32px;
+    padding: 0 var(--spacing-xs);
+    text-align: center;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--color-border-subtle);
+    border-right: 1px solid var(--color-border-subtle);
+    
+    /* Remove setas nativas */
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.number-control__input::-webkit-outer-spin-button,
+.number-control__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.number-control__input:focus {
+    outline: none;
+}
+
+/* Variação compacta */
+.number-control--compact {
+    height: 28px;
+}
+
+.number-control--compact .number-control__btn {
+    width: 24px;
+    height: 28px;
+    font-size: var(--font-size-sm);
+}
+
+.number-control--compact .number-control__input {
+    width: 40px;
+    height: 28px;
+    font-size: var(--font-size-sm);
+}
+
+/* Variação grande (para valores importantes) */
+.number-control--large {
+    height: 44px;
+}
+
+.number-control--large .number-control__btn {
+    width: 36px;
+    height: 44px;
+    font-size: var(--font-size-lg);
+}
+
+.number-control--large .number-control__input {
+    width: 60px;
+    height: 44px;
+    font-size: var(--font-size-xl);
+}
+
+/* ============================================
+   STAT BOXES — VALORES DERIVADOS UNIFORMES
+   ============================================ */
+
+.stat-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+    min-height: 100px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    
+    transition: 
+        border-color var(--transition-normal),
+        box-shadow var(--transition-normal),
+        transform var(--transition-slow);
+}
+
+.stat-box:hover {
+    border-color: rgba(212, 196, 168, 0.2);
+    box-shadow: var(--glow-candle);
+    transform: translateY(-2px);
+}
+
+.stat-box-label {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    margin-bottom: var(--spacing-sm);
+}
+
+.stat-box-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.stat-box-separator {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-normal);
+}
+
+.stat-box-sub {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.stat-box-sub span {
+    padding: 2px 6px;
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family-mono);
+}
+
+/* Variações de cor para stat boxes */
+.stat-box-hp {
+    border-left: 3px solid var(--color-blood-dried);
+    background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-hp-bg) 100%);
+}
+
+.stat-box-hp .stat-box-value {
+    color: var(--color-blood-fresh);
+}
+
+.stat-box-mp {
+    border-left: 3px solid var(--color-mp);
+    background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-mp-bg) 100%);
+}
+
+.stat-box-mp .stat-box-value {
+    color: #8a7aaa;
+}
+
+.stat-box-sanity {
+    border-left: 3px solid var(--color-sanity);
+    background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-sanity-bg) 100%);
+}
+
+.stat-box-sanity .stat-box-value {
+    color: #7a9a7a;
+}
+
+.stat-box-luck {
+    border-left: 3px solid var(--color-luck);
+    background: linear-gradient(135deg, var(--color-bg-secondary) 0%, var(--color-luck-bg) 100%);
+}
+
+.stat-box-luck .stat-box-value {
+    color: var(--color-gold-old);
+}
+
+/* Input dentro do stat box */
+.stat-box .form-input-number {
+    width: 60px;
+    height: 36px;
+    padding: 0;
+    text-align: center;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    background: transparent;
+    border: 1px dashed var(--color-border-default);
+    
+    /* Remove setas nativas */
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.stat-box .form-input-number::-webkit-outer-spin-button,
+.stat-box .form-input-number::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.stat-box .form-input-number:focus {
+    border-style: solid;
+    border-color: var(--color-amber);
+    box-shadow: var(--glow-focus);
+}
+
+/* ============================================
+   SKILL ITEMS — PERÍCIAS UNIFORMES
+   ============================================ */
+
+.skill-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    min-height: 48px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    
+    transition: 
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.skill-item:hover {
+    background: rgba(232, 169, 70, 0.03);
+    border-color: rgba(212, 196, 168, 0.2);
+}
+
+/* Perícia melhorada */
+.skill-item.improved {
+    border-left: 3px solid var(--color-amber);
+    background: linear-gradient(90deg, rgba(232, 169, 70, 0.05) 0%, var(--color-bg-secondary) 30%);
+}
+
+.skill-item.improved::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 10px;
+    color: var(--color-amber);
+    opacity: 0.6;
+}
+
+.skill-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.skill-name > span:first-child {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.skill-name .skill-base {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+.skill-values {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-shrink: 0;
+}
+
+.skill-input {
+    width: 48px;
+    height: 32px;
+    padding: 0;
+    text-align: center;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    
+    /* Remove setas nativas */
+    -moz-appearance: textfield;
+    appearance: textfield;
+    
+    transition: 
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.skill-input::-webkit-outer-spin-button,
+.skill-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.skill-input:focus {
+    border-color: var(--color-amber);
+    box-shadow: var(--glow-focus);
+    outline: none;
+}
+
+.skill-derived {
+    display: flex;
+    gap: 4px;
+}
+
+.skill-hard,
+.skill-extreme {
+    padding: 2px 6px;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.skill-hard {
+    color: var(--color-amber);
+}
+
+.skill-extreme {
+    color: var(--color-blood-fresh);
+}
+
+/* ============================================
+   COMBAT SKILLS GRID
+   ============================================ */
+
+.combat-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-sm);
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .combat-skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .combat-skills-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.combat-skill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    
+    transition: all var(--transition-fast);
+}
+
+.combat-skill:hover {
+    background: rgba(232, 169, 70, 0.04);
+    border-color: rgba(212, 196, 168, 0.2);
+}
+
+.combat-skill .skill-values {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.combat-skill .value-regular,
+.combat-skill .value-hard,
+.combat-skill .value-extreme {
+    padding: 2px 6px;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    border-radius: var(--radius-sm);
+}
+
+.combat-skill .value-regular {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+.combat-skill .value-hard {
+    color: var(--color-amber);
+    background: var(--color-luck-bg);
+}
+
+.combat-skill .value-extreme {
+    color: var(--color-blood-fresh);
+    background: var(--color-hp-bg);
+}
+
+/* Combat stat derived badges */
+.combat-stat-derived {
+    display: flex;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+}
+
+/* Combat armor input special styling */
+.combat-armor-input {
+    width: 50px;
+    height: 36px;
+    font-size: var(--font-size-xl);
+    text-align: center;
+    background: transparent;
+    border: 1px dashed var(--color-border-default);
+    
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.combat-armor-input::-webkit-outer-spin-button,
+.combat-armor-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+.combat-armor-input:focus {
+    border-style: solid;
+    border-color: var(--color-amber);
+}
+
+/* ============================================
+   WEAPONS GRID & CARDS
+   ============================================ */
+
+.weapons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--spacing-md);
+}
+
+.weapon-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    transition: all var(--transition-fast);
+}
+
+.weapon-card:hover {
+    border-color: rgba(212, 196, 168, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.weapon-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.weapon-card__name {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+}
+
+.weapon-card__damage {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-blood-fresh);
+    background: var(--color-hp-bg);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.weapon-card__skill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    padding: var(--spacing-xs) 0;
+}
+
+.weapon-card__skill-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.weapon-card__skill-values {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.weapon-card__skill-values .value-regular,
+.weapon-card__skill-values .value-hard,
+.weapon-card__skill-values .value-extreme {
+    padding: 2px 6px;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    border-radius: var(--radius-sm);
+}
+
+.weapon-card__skill-values .value-regular {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+.weapon-card__skill-values .value-hard {
+    color: var(--color-amber);
+    background: var(--color-luck-bg);
+}
+
+.weapon-card__skill-values .value-extreme {
+    color: var(--color-blood-fresh);
+    background: var(--color-hp-bg);
+}
+
+.weapon-card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.btn-roll-attack {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-sm);
+    background: var(--color-amber);
+    color: var(--color-bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: var(--font-weight-bold);
+    transition: all var(--transition-fast);
+}
+
+.btn-roll-attack:hover {
+    background: var(--color-gold);
+    transform: translateY(-1px);
+}
+
+.weapon-card__roll-result {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    transition: opacity var(--transition-fast);
+}
+
+.weapon-card__roll-result.roll-critical {
+    color: #ffd700;
+    background: rgba(255, 215, 0, 0.15);
+}
+
+.weapon-card__roll-result.roll-extreme {
+    color: #9b59b6;
+    background: rgba(155, 89, 182, 0.15);
+}
+
+.weapon-card__roll-result.roll-hard {
+    color: var(--color-amber);
+    background: var(--color-luck-bg);
+}
+
+.weapon-card__roll-result.roll-success {
+    color: var(--color-success);
+    background: rgba(46, 204, 113, 0.15);
+}
+
+.weapon-card__roll-result.roll-fail {
+    color: var(--color-text-muted);
+    background: rgba(127, 127, 127, 0.15);
+}
+
+.weapon-card__roll-result.roll-fumble {
+    color: var(--color-blood-fresh);
+    background: var(--color-hp-bg);
+}
+
+.weapon-card__ammo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border-default);
+}
+
+.weapon-card__ammo-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.weapon-card__ammo-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.btn-ammo {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-ammo:hover {
+    background: var(--color-amber);
+    color: var(--color-bg-primary);
+    border-color: var(--color-amber);
+}
+
+.btn-reload {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    background: var(--color-success);
+    color: var(--color-bg-primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-left: var(--spacing-xs);
+    transition: all var(--transition-fast);
+}
+
+.btn-reload:hover {
+    background: #27ae60;
+    transform: scale(1.05);
+}
+
+.weapon-card__ammo-value {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-amber);
+    min-width: 24px;
+    text-align: center;
+    transition: color var(--transition-fast);
+}
+
+.weapon-card__ammo-max {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 600px) {
+    .weapons-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .weapon-card__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+    
+    .weapon-card__skill {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+    
+    .weapon-card__actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

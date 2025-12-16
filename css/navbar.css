@@ -1,0 +1,374 @@
+/* ============================================
+   CALL OF CTHULHU — NAVEGAÇÃO
+   Integrado ao ambiente, não flutuante
+   Estética: Dossiê Investigativo
+   ============================================ */
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--spacing-xl);
+    
+    /* Fundo profundo com transparência sutil */
+    background: linear-gradient(
+        180deg,
+        rgba(15, 13, 11, 0.98) 0%,
+        rgba(26, 23, 20, 0.95) 100%
+    );
+    
+    /* Borda inferior sutil — como sombra de papel */
+    border-bottom: 1px solid var(--color-border-subtle);
+    
+    z-index: var(--z-sticky);
+    backdrop-filter: blur(12px);
+    
+    /* Transição suave */
+    transition: 
+        background var(--transition-normal),
+        box-shadow var(--transition-normal);
+}
+
+/* Sombra suave na parte inferior */
+.navbar::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(
+        180deg,
+        rgba(10, 9, 8, 0.3) 0%,
+        transparent 100%
+    );
+    pointer-events: none;
+}
+
+/* Linha de luz sutil no topo */
+.navbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--spacing-2xl);
+    right: var(--spacing-2xl);
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(232, 169, 70, 0.15) 30%,
+        rgba(232, 169, 70, 0.25) 50%,
+        rgba(232, 169, 70, 0.15) 70%,
+        transparent 100%
+    );
+    pointer-events: none;
+}
+
+/* ============================================
+   BRAND — LOGOTIPO
+   ============================================ */
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+    color: var(--color-text-primary);
+    
+    /* Transição suave */
+    transition: opacity var(--transition-fast);
+}
+
+.navbar-brand:hover {
+    opacity: 0.85;
+}
+
+.brand-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+    
+    /* Animação lenta e orgânica */
+    animation: tentacleFloat 4s ease-in-out infinite;
+}
+
+@keyframes tentacleFloat {
+    0%, 100% { 
+        transform: rotate(-3deg) scale(1);
+        filter: drop-shadow(0 0 3px rgba(232, 169, 70, 0.2));
+    }
+    50% { 
+        transform: rotate(3deg) scale(1.02);
+        filter: drop-shadow(0 0 6px rgba(232, 169, 70, 0.3));
+    }
+}
+
+.brand-text {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-wide);
+    
+    /* Gradiente sutil — como tinta velha */
+    background: linear-gradient(
+        180deg,
+        var(--color-parchment) 0%,
+        var(--color-candle) 50%,
+        rgba(168, 152, 128, 0.9) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============================================
+   MENU — LINKS DE NAVEGAÇÃO
+   ============================================ */
+
+.navbar-menu {
+    display: flex;
+    list-style: none;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+}
+
+.nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    
+    /* Tipografia */
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    
+    /* Cores */
+    color: var(--color-text-muted);
+    
+    /* Borda e fundo */
+    border-radius: var(--radius-md);
+    background: transparent;
+    
+    /* Transição lenta e orgânica */
+    transition: 
+        color var(--transition-normal),
+        background-color var(--transition-normal),
+        transform var(--transition-fast);
+}
+
+/* Indicador inferior (escondido por padrão) */
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--color-ember) 30%,
+        var(--color-flame) 50%,
+        var(--color-ember) 70%,
+        transparent 100%
+    );
+    transform: translateX(-50%);
+    transition: width var(--transition-slow);
+    opacity: 0;
+}
+
+/* Hover — Revelação sutil */
+.nav-link:hover {
+    color: var(--color-text-secondary);
+    background: rgba(212, 196, 168, 0.05);
+}
+
+/* Estado Ativo — Iluminado */
+.nav-link.active {
+    color: var(--color-flame);
+    background: rgba(232, 169, 70, 0.08);
+}
+
+.nav-link.active::after {
+    width: 60%;
+    opacity: 1;
+}
+
+/* Glow sutil no ativo */
+.nav-link.active .nav-icon {
+    filter: drop-shadow(0 0 4px rgba(232, 169, 70, 0.4));
+}
+
+/* Ícone */
+.nav-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: filter var(--transition-normal);
+}
+
+/* Texto */
+.nav-text {
+    line-height: 1;
+}
+
+/* ============================================
+   ACTIONS — BOTÕES DE AÇÃO
+   ============================================ */
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.navbar-actions .btn-icon {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    
+    transition: 
+        color var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.navbar-actions .btn-icon:hover {
+    color: var(--color-text-primary);
+    background: rgba(212, 196, 168, 0.08);
+    border-color: var(--color-border-subtle);
+}
+
+/* Tooltip sutil */
+.navbar-actions .btn-icon::before {
+    content: attr(title);
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: 
+        opacity var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.navbar-actions .btn-icon:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(4px);
+}
+
+/* ============================================
+   SEPARADOR VISUAL
+   ============================================ */
+
+.navbar-separator {
+    width: 1px;
+    height: 24px;
+    background: var(--color-border-muted);
+    margin: 0 var(--spacing-sm);
+}
+
+/* ============================================
+   RESPONSIVO — TABLET
+   ============================================ */
+
+@media (max-width: 768px) {
+    .navbar {
+        padding: 0 var(--spacing-md);
+    }
+    
+    /* Esconder texto da marca */
+    .brand-text {
+        display: none;
+    }
+    
+    /* Esconder texto do menu */
+    .nav-text {
+        display: none;
+    }
+    
+    /* Menu compacto */
+    .navbar-menu {
+        gap: 0;
+    }
+    
+    .nav-link {
+        padding: var(--spacing-sm);
+    }
+    
+    .nav-icon {
+        font-size: 1.2rem;
+    }
+}
+
+/* ============================================
+   RESPONSIVO — MOBILE
+   ============================================ */
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .navbar-actions {
+        gap: 0;
+    }
+    
+    .navbar-actions .btn-icon {
+        width: 34px;
+        height: 34px;
+    }
+    
+    .brand-icon {
+        font-size: 1.5rem;
+    }
+    
+    /* Esconder tooltip em mobile */
+    .navbar-actions .btn-icon::before {
+        display: none;
+    }
+}
+
+/* ============================================
+   ESTADOS ESPECIAIS
+   ============================================ */
+
+/* Navbar com scroll (se implementar depois) */
+.navbar.scrolled {
+    background: rgba(15, 13, 11, 0.99);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Foco para acessibilidade */
+.nav-link:focus-visible,
+.navbar-actions .btn-icon:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}

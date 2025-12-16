@@ -1,0 +1,661 @@
+/* ============================================
+   CALL OF CTHULHU — TEMA LOVECRAFTIANO
+   Direção de Arte: Dossiê Investigativo
+   Horror Cósmico • Iluminação de Lampião
+   ============================================ */
+
+/* ============================================
+   TEXTURA DE PAPEL BASE (inline SVG)
+   ============================================ */
+   
+:root {
+    /* ========================================
+       PALETA CROMÁTICA — HORROR CÓSMICO
+       Baseada em documentos antigos iluminados 
+       por luz de lampião/vela
+       ======================================== */
+    
+    /* === Pretos Quentes e Marrons === */
+    --color-void: #0a0908;           /* Preto absoluto quente */
+    --color-obsidian: #12110f;       /* Preto com calor */
+    --color-coal: #1a1714;           /* Carvão */
+    --color-ink: #1f1b17;            /* Tinta sépia escura */
+    --color-leather: #2a2520;        /* Couro envelhecido */
+    --color-parchment-dark: #35302a; /* Pergaminho queimado */
+    
+    /* === Tons de Papel Antigo === */
+    --color-parchment: #d4c4a8;      /* Papel pergaminho */
+    --color-parchment-light: #e8dcc8;/* Papel claro */
+    --color-aged-paper: #c9b896;     /* Papel envelhecido */
+    
+    /* === Iluminação — Luz de Lampião === */
+    --color-flame: #e8a946;          /* Chama viva */
+    --color-amber: #d4943a;          /* Âmbar */
+    --color-lantern: #c98b35;        /* Lampião */
+    --color-candle: #b8792d;         /* Vela */
+    --color-gold-old: #9a6b28;       /* Ouro envelhecido */
+    --color-ember: #8a5a20;          /* Brasa */
+    
+    /* === Valores RGB (para uso em rgba()) === */
+    --rgb-flame: 232, 169, 70;
+    --rgb-amber: 212, 148, 58;
+    --rgb-blood: 139, 58, 58;
+    --rgb-parchment: 212, 196, 168;
+    
+    /* === Destaques Narrativos === */
+    --color-blood-dried: #6b2d2d;    /* Sangue seco */
+    --color-blood-fresh: #8b3a3a;    /* Sangue fresco */
+    --color-corruption: #2a3a2a;     /* Verde corrupção */
+    --color-madness: #1a2a1a;        /* Verde insanidade */
+    --color-void-blue: #2a3545;      /* Azul técnico */
+    
+    /* === Sistema de Camadas de Fundo === */
+    --color-bg-abyss: var(--color-obsidian);
+    --color-bg-primary: var(--color-coal);
+    --color-bg-secondary: var(--color-ink);
+    --color-bg-tertiary: var(--color-leather);
+    --color-bg-card: linear-gradient(
+        165deg,
+        rgba(42, 37, 32, 0.95) 0%,
+        rgba(31, 27, 23, 0.98) 50%,
+        rgba(26, 23, 20, 1) 100%
+    );
+    --color-bg-card-solid: #252220;
+    --color-bg-input: rgba(10, 9, 8, 0.6);
+    --color-bg-elevated: var(--color-parchment-dark);
+    
+    /* === Sistema de Texto === */
+    --color-text-primary: var(--color-parchment);
+    --color-text-secondary: #a89880;
+    --color-text-muted: #7a6f60;
+    --color-text-faded: #5a5245;
+    --color-text-highlight: var(--color-flame);
+    --color-text-link: var(--color-amber);
+    
+    /* === Sistema de Bordas === */
+    --color-border-default: rgba(212, 196, 168, 0.15);
+    --color-border-muted: rgba(212, 196, 168, 0.08);
+    --color-border-subtle: rgba(212, 196, 168, 0.04);
+    --color-border-glow: rgba(232, 169, 70, 0.3);
+    --color-border-blood: rgba(139, 58, 58, 0.4);
+    
+    /* === Cores de Estado do Sistema === */
+    --color-hp: var(--color-blood-fresh);
+    --color-hp-bg: rgba(139, 58, 58, 0.15);
+    --color-mp: #5a4a7a;
+    --color-mp-bg: rgba(90, 74, 122, 0.15);
+    --color-sanity: #4a6a4a;
+    --color-sanity-bg: rgba(74, 106, 74, 0.15);
+    --color-luck: var(--color-gold-old);
+    --color-luck-bg: rgba(154, 107, 40, 0.15);
+    
+    /* ========================================
+       TIPOGRAFIA — DOCUMENTOS ANTIGOS
+       Serifada para títulos, técnica para dados
+       ======================================== */
+    
+    --font-family-heading: 'Crimson Text', 'Georgia', 'Times New Roman', serif;
+    --font-family-base: 'Source Sans Pro', 'Segoe UI', -apple-system, sans-serif;
+    --font-family-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+    
+    /* Escala tipográfica */
+    --font-size-xs: 0.7rem;
+    --font-size-sm: 0.85rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.15rem;
+    --font-size-xl: 1.35rem;
+    --font-size-2xl: 1.65rem;
+    --font-size-3xl: 2.2rem;
+    --font-size-display: 2.8rem;
+    
+    /* Pesos */
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 600;
+    --font-weight-bold: 700;
+    
+    /* Altura de linha */
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.6;
+    --line-height-relaxed: 1.8;
+    
+    /* Tracking */
+    --letter-spacing-tight: -0.02em;
+    --letter-spacing-normal: 0;
+    --letter-spacing-wide: 0.05em;
+    --letter-spacing-display: 0.12em;
+    
+    /* ========================================
+       ESPAÇAMENTO — RITMO VISUAL
+       Margens generosas, respiração
+       ======================================== */
+    
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2.5rem;
+    --spacing-2xl: 4rem;
+    --spacing-3xl: 6rem;
+    
+    /* ========================================
+       BORDAS E CANTOS
+       Suaves, orgânicos
+       ======================================== */
+    
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --radius-xl: 10px;
+    --radius-organic: 3px 6px 4px 5px; /* Imperfeição intencional */
+    
+    /* ========================================
+       SOMBRAS E ILUMINAÇÃO
+       Luz direcional de lampião
+       ======================================== */
+    
+    /* Sombras base */
+    --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-deep: 0 8px 30px rgba(0, 0, 0, 0.6);
+    --shadow-abyss: 0 15px 50px rgba(0, 0, 0, 0.8);
+    
+    /* Iluminação (glow de lampião) */
+    --glow-candle: 0 0 20px rgba(232, 169, 70, 0.15);
+    --glow-lantern: 0 0 40px rgba(212, 148, 58, 0.12);
+    --glow-focus: 0 0 15px rgba(232, 169, 70, 0.25);
+    --glow-ember: 0 0 30px rgba(185, 121, 45, 0.2);
+    
+    /* Vinheta (bordas escuras) */
+    --vignette: radial-gradient(
+        ellipse at center,
+        transparent 0%,
+        transparent 60%,
+        rgba(10, 9, 8, 0.3) 100%
+    );
+    
+    /* ========================================
+       TRANSIÇÕES — LENTAS E ORGÂNICAS
+       ======================================== */
+    
+    --transition-instant: 100ms ease-out;
+    --transition-fast: 200ms ease-in-out;
+    --transition-normal: 350ms ease-in-out;
+    --transition-slow: 500ms ease-in-out;
+    --transition-reveal: 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* ========================================
+       Z-INDEX
+       ======================================== */
+    
+    --z-base: 1;
+    --z-elevated: 10;
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-overlay: 300;
+    --z-modal: 400;
+    --z-toast: 500;
+    
+    /* ========================================
+       LAYOUT
+       ======================================== */
+    
+    --navbar-height: 70px;
+    --max-content-width: 1200px;
+    --content-padding: var(--spacing-xl);
+}
+
+/* ============================================
+   RESET E BASE GLOBAL
+   ============================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    
+    /* Textura de ruído sutil - background fixo */
+    background-color: var(--color-bg-abyss);
+}
+
+body {
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--line-height-normal);
+    color: var(--color-text-primary);
+    background: var(--color-bg-primary);
+    min-height: 100vh;
+    
+    /* Suavização tipográfica */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    
+    /* Vinheta global - bordas escuras */
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    background: var(--vignette);
+    z-index: 9999;
+}
+
+/* Textura de papel sutil no body */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    z-index: 9998;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ============================================
+   SCROLLBAR — DISCRETA E ELEGANTE
+   ============================================ */
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border-default);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 196, 168, 0.25);
+}
+
+/* ============================================
+   SELEÇÃO DE TEXTO
+   ============================================ */
+
+::selection {
+    background: rgba(232, 169, 70, 0.3);
+    color: var(--color-parchment-light);
+}
+
+::-moz-selection {
+    background: rgba(232, 169, 70, 0.3);
+    color: var(--color-parchment-light);
+}
+
+/* ============================================
+   LINKS
+   ============================================ */
+
+a {
+    color: var(--color-text-link);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--color-flame);
+}
+
+/* ============================================
+   TIPOGRAFIA HEADING
+   ============================================ */
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+h1 { font-size: var(--font-size-display); }
+h2 { font-size: var(--font-size-3xl); }
+h3 { font-size: var(--font-size-2xl); }
+h4 { font-size: var(--font-size-xl); }
+h5 { font-size: var(--font-size-lg); }
+h6 { font-size: var(--font-size-base); }
+
+/* ============================================
+   UTILITÁRIOS DE TEXTO
+   ============================================ */
+
+.text-muted { 
+    color: var(--color-text-muted); 
+}
+
+.text-faded { 
+    color: var(--color-text-faded); 
+}
+
+.text-highlight { 
+    color: var(--color-text-highlight); 
+}
+
+.text-danger { 
+    color: var(--color-blood-fresh); 
+}
+
+.text-serif {
+    font-family: var(--font-family-heading);
+}
+
+.text-mono {
+    font-family: var(--font-family-mono);
+}
+
+/* ============================================
+   CLASSES UTILITÁRIAS
+   ============================================ */
+
+.hidden {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+/* Animação de fade suave */
+.fade-in {
+    animation: fadeIn var(--transition-normal) ease-out;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(8px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Animação de saída/entrada de página */
+.page-exit {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: all var(--transition-fast);
+}
+
+.page-enter {
+    animation: pageEnter var(--transition-normal) ease-out;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   FOCUS VISIBLE — ACESSIBILIDADE
+   ============================================ */
+
+:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   SEÇÃO: ICON STYLING
+   ============================================ */
+
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ============================================
+   SISTEMA DE GRID — 12 COLUNAS
+   Layout profissional e consistente
+   ============================================ */
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--spacing-lg);
+    width: 100%;
+}
+
+/* Spans de colunas */
+.col-1 { grid-column: span 1; }
+.col-2 { grid-column: span 2; }
+.col-3 { grid-column: span 3; }
+.col-4 { grid-column: span 4; }
+.col-5 { grid-column: span 5; }
+.col-6 { grid-column: span 6; }
+.col-7 { grid-column: span 7; }
+.col-8 { grid-column: span 8; }
+.col-9 { grid-column: span 9; }
+.col-10 { grid-column: span 10; }
+.col-11 { grid-column: span 11; }
+.col-12 { grid-column: span 12; }
+
+/* Tablet breakpoint */
+@media (max-width: 1024px) {
+    .col-md-6 { grid-column: span 6; }
+    .col-md-12 { grid-column: span 12; }
+}
+
+/* Mobile breakpoint */
+@media (max-width: 768px) {
+    .grid-container {
+        gap: var(--spacing-md);
+    }
+    
+    .col-1, .col-2, .col-3, .col-4, .col-5, .col-6,
+    .col-7, .col-8, .col-9, .col-10, .col-11, .col-12 {
+        grid-column: span 12;
+    }
+    
+    .col-sm-6 { grid-column: span 6; }
+    .col-sm-12 { grid-column: span 12; }
+}
+
+/* ============================================
+   GRIDS UNIFORMES — PADRÕES FIXOS
+   ============================================ */
+
+/* Grid 2x (50/50) */
+.grid-uniform-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+}
+
+/* Grid 3x (33/33/33) */
+.grid-uniform-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
+/* Grid 4x (25/25/25/25) */
+.grid-uniform-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+}
+
+/* Grid 8 atributos (4x2 desktop, 4x2 tablet, 2x4 mobile) */
+.grid-attributes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+}
+
+/* Grid derivados (4 colunas uniformes) */
+.grid-derived {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+}
+
+/* Grid perícias (3 colunas uniformes) */
+.grid-skills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-sm);
+}
+
+/* Grid combate (6 colunas uniformes) */
+.grid-combat-stats {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--spacing-md);
+}
+
+/* Responsivo para grids uniformes */
+@media (max-width: 1024px) {
+    .grid-uniform-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-skills {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-combat-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .grid-uniform-2,
+    .grid-uniform-3 {
+        grid-template-columns: 1fr;
+    }
+    
+    .grid-uniform-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-attributes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-derived {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-skills {
+        grid-template-columns: 1fr;
+    }
+    
+    .grid-combat-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================
+   MICROINTERAÇÕES — ANIMAÇÕES SUAVES
+   ============================================ */
+
+/* Pulse sutil para valores alterados */
+@keyframes valuePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.value-updated {
+    animation: valuePulse 300ms ease-out;
+}
+
+/* Slide para valores derivados */
+@keyframes slideValue {
+    from { 
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.derived-updated {
+    animation: slideValue 250ms ease-out;
+}
+
+/* Glow pulse para cards importantes */
+@keyframes glowPulse {
+    0%, 100% { box-shadow: var(--shadow-soft); }
+    50% { box-shadow: var(--shadow-soft), var(--glow-candle); }
+}
+
+.card-pulse {
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+/* Shimmer para loading */
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.loading-shimmer {
+    background: linear-gradient(
+        90deg,
+        var(--color-bg-secondary) 25%,
+        var(--color-bg-tertiary) 50%,
+        var(--color-bg-secondary) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* Expand/Collapse suave */
+@keyframes expandHeight {
+    from { 
+        opacity: 0;
+        max-height: 0;
+        transform: translateY(-8px);
+    }
+    to { 
+        opacity: 1;
+        max-height: 500px;
+        transform: translateY(0);
+    }
+}
+
+.expand-in {
+    animation: expandHeight 350ms ease-out forwards;
+    overflow: hidden;
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call of Cthulhu - Ficha de Investigador</title>
+    
+    <!-- Google Fonts - Tipografia atmosférica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="navbar-brand">
+            <span class="brand-icon">🐙</span>
+            <span class="brand-text">Call of Cthulhu</span>
+        </div>
+        <ul class="navbar-menu">
+            <li>
+                <a href="#personagem" class="nav-link active" data-page="personagem">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">Personagem</span>
+                </a>
+            </li>
+            <li>
+                <a href="#pericias" class="nav-link" data-page="pericias">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Perícias</span>
+                </a>
+            </li>
+            <li>
+                <a href="#inventario" class="nav-link" data-page="inventario">
+                    <span class="nav-icon">🎒</span>
+                    <span class="nav-text">Inventário</span>
+                </a>
+            </li>
+            <li>
+                <a href="#combate" class="nav-link" data-page="combate">
+                    <span class="nav-icon">⚔️</span>
+                    <span class="nav-text">Combate</span>
+                </a>
+            </li>
+        </ul>
+        <div class="navbar-actions">
+            <button id="btn-export" class="btn btn-icon" title="Salvar Ficha">💾</button>
+            <button id="btn-import" class="btn btn-icon" title="Carregar Ficha">📂</button>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main id="app" class="main-content">
+        <!-- Páginas serão carregadas aqui dinamicamente -->
+    </main>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="modal-container hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Input file oculto para importação -->
+    <input type="file" id="import-file" accept=".json" style="display: none;">
+
+    <!-- Scripts (ordem importante - sem ES6 modules) -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
