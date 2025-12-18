@@ -12,6 +12,7 @@ var Storage = (function() {
         character: {
             name: '',
             occupation: '',
+            occupationId: '',
             age: '',
             sex: '',
             residence: '',
@@ -25,6 +26,11 @@ var Storage = (function() {
             traits: '',
             phobias: '',
             manias: ''
+        },
+        // Escolhas de perícias opcionais da ocupação
+        occupationChoices: {
+            choiceSelections: [],  // Perícias escolhidas de listas específicas (type: 'choice')
+            anySelections: []      // Perícias livres escolhidas (type: 'any')
         },
         attributes: {
             str: 0, con: 0, siz: 0, dex: 0,

@@ -16,8 +16,8 @@ var Data = (function() {
             description: 'Busca de pistas, análise de cenas e interpretação de evidências',
             order: 1
         },
-        social: { 
-            name: 'Social', 
+        interpersonal: { 
+            name: 'Interpessoal', 
             icon: '🗣️', 
             description: 'Interação humana, persuasão e manipulação',
             order: 2
@@ -66,13 +66,13 @@ var Data = (function() {
         { id: 'appraise', name: 'Avaliar', base: 5, category: 'investigation' },
         
         // ========================================
-        // SOCIAL — Interação humana
+        // INTERPESSOAL — Interação humana
         // ========================================
-        { id: 'charm', name: 'Charme', base: 15, category: 'social' },
-        { id: 'fast_talk', name: 'Lábia', base: 5, category: 'social' },
-        { id: 'intimidate', name: 'Intimidação', base: 15, category: 'social' },
-        { id: 'persuade', name: 'Persuasão', base: 10, category: 'social' },
-        { id: 'disguise', name: 'Disfarce', base: 5, category: 'social' },
+        { id: 'charm', name: 'Charme', base: 15, category: 'interpersonal' },
+        { id: 'fast_talk', name: 'Lábia', base: 5, category: 'interpersonal' },
+        { id: 'intimidate', name: 'Intimidação', base: 15, category: 'interpersonal' },
+        { id: 'persuade', name: 'Persuasão', base: 10, category: 'interpersonal' },
+        { id: 'disguise', name: 'Disfarce', base: 5, category: 'interpersonal' },
         
         // ========================================
         // COMBATE — Conflito físico
@@ -581,6 +581,23 @@ var Data = (function() {
             formula: { type: 'simple', calculation: 'EDU*4' }
         },
         {
+            id: 'cozinheiro',
+            name: 'Cozinheiro',
+            skills: [
+                { type: 'fixed', id: 'art_craft', specialization: 'Culinária' },
+                { type: 'fixed', id: 'appraise' },
+                { type: 'fixed', id: 'spot_hidden' },
+                { type: 'fixed', id: 'natural_world' },
+                { type: 'fixed', id: 'first_aid' },
+                { type: 'fixed', id: 'survival' },
+                { type: 'choice', count: 1, from: INTERPERSONAL_SKILLS, label: 'Uma perícia interpessoal' },
+                { type: 'any', count: 1, label: 'Uma outra perícia' }
+            ],
+            creditMin: 9,
+            creditMax: 40,
+            formula: { type: 'choice', base: 'EDU*2', options: ['DEX*2', 'STR*2'], label: 'EDU×2 + (DES×2 ou FOR×2)' }
+        },
+        {
             id: 'criminoso',
             name: 'Criminoso',
             skills: [
@@ -978,23 +995,82 @@ var Data = (function() {
         return 0;
     }
     
-    function getOccupationSkillIds(occupation) {
+    /**
+     * Retorna os IDs das perícias ocupacionais efetivas.
+     * @param {Object} occupation - Objeto da ocupação
+     * @param {Object} choices - Escolhas do jogador { choiceSelections: [], anySelections: [] }
+     * @returns {Array} Lista de IDs de perícias que são efetivamente ocupacionais
+     */
+    function getOccupationSkillIds(occupation, choices) {
         if (!occupation) return [];
         var ids = [];
+        choices = choices || {};
+        var choiceSelections = choices.choiceSelections || [];
+        var anySelections = choices.anySelections || [];
+        
         for (var i = 0; i < occupation.skills.length; i++) {
             var skill = occupation.skills[i];
             if (skill.type === 'fixed' && skill.id) {
-                ids.push(skill.id);
-            } else if (skill.type === 'choice' && skill.from) {
-                // Adiciona todas as opções possíveis
-                for (var j = 0; j < skill.from.length; j++) {
-                    if (ids.indexOf(skill.from[j]) === -1) {
-                        ids.push(skill.from[j]);
-                    }
+                // Perícias fixas são sempre incluídas
+                if (ids.indexOf(skill.id) === -1) {
+                    ids.push(skill.id);
                 }
             }
+            // Perícias 'choice' e 'any' NÃO são automaticamente incluídas
+            // Serão adicionadas apenas se o jogador tiver escolhido
         }
+        
+        // Adicionar perícias escolhidas pelo jogador (choice)
+        for (var j = 0; j < choiceSelections.length; j++) {
+            if (ids.indexOf(choiceSelections[j]) === -1) {
+                ids.push(choiceSelections[j]);
+            }
+        }
+        
+        // Adicionar perícias livres escolhidas pelo jogador (any)
+        for (var k = 0; k < anySelections.length; k++) {
+            if (ids.indexOf(anySelections[k]) === -1) {
+                ids.push(anySelections[k]);
+            }
+        }
+        
         return ids;
+    }
+    
+    /**
+     * Retorna informações sobre as escolhas pendentes de uma ocupação.
+     * @param {Object} occupation - Objeto da ocupação
+     * @returns {Object} { hasChoices, choiceSlots: [...], anySlots: [...] }
+     */
+    function getOccupationPendingChoices(occupation) {
+        if (!occupation) return { hasChoices: false, choiceSlots: [], anySlots: [] };
+        
+        var choiceSlots = [];
+        var anySlots = [];
+        
+        for (var i = 0; i < occupation.skills.length; i++) {
+            var skill = occupation.skills[i];
+            if (skill.type === 'choice') {
+                choiceSlots.push({
+                    index: i,
+                    count: skill.count || 1,
+                    from: skill.from || [],
+                    label: skill.label || 'Escolha uma perícia'
+                });
+            } else if (skill.type === 'any') {
+                anySlots.push({
+                    index: i,
+                    count: skill.count || 1,
+                    label: skill.label || 'Escolha uma perícia'
+                });
+            }
+        }
+        
+        return {
+            hasChoices: choiceSlots.length > 0 || anySlots.length > 0,
+            choiceSlots: choiceSlots,
+            anySlots: anySlots
+        };
     }
     
     // ========================================
@@ -1016,6 +1092,7 @@ var Data = (function() {
         getAllOccupations: getAllOccupations,
         calculateOccupationPoints: calculateOccupationPoints,
         getOccupationSkillIds: getOccupationSkillIds,
+        getOccupationPendingChoices: getOccupationPendingChoices,
         
         // Funções auxiliares
         getSkillBase: getSkillBase,

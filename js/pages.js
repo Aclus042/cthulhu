@@ -231,6 +231,23 @@ var Pages = (function() {
                     <button class="btn btn-danger" id="occupation-clear">🗑️ Limpar</button>\
                 </div>\
             </div>\
+        </div>\
+        \
+        <!-- Modal de Escolha de Perícias Ocupacionais -->\
+        <div class="skill-choice-modal" id="skill-choice-modal">\
+            <div class="skill-choice-modal__content">\
+                <div class="skill-choice-modal__header">\
+                    <h3>Escolher Perícias da Ocupação</h3>\
+                    <p class="skill-choice-modal__subtitle" id="skill-choice-occupation-name"></p>\
+                </div>\
+                <div class="skill-choice-modal__body" id="skill-choice-body">\
+                    <!-- Slots de escolha serão preenchidos dinamicamente -->\
+                </div>\
+                <div class="skill-choice-modal__footer">\
+                    <button class="btn btn-secondary" id="skill-choice-cancel">Cancelar</button>\
+                    <button class="btn btn-primary" id="skill-choice-confirm" disabled>✓ Confirmar</button>\
+                </div>\
+            </div>\
         </div>';
     }
     
@@ -562,9 +579,25 @@ var Pages = (function() {
             var occupation = Data.getOccupationById(occupationId);
             if (!occupation) return;
             
+            // Verificar se há escolhas pendentes
+            var pendingChoices = Data.getOccupationPendingChoices(occupation);
+            
+            if (pendingChoices.hasChoices) {
+                // Abrir modal de escolha de perícias
+                openSkillChoiceModal(occupation, pendingChoices);
+            } else {
+                // Nenhuma escolha necessária, finalizar seleção
+                finalizeOccupationSelection(occupation, { choiceSelections: [], anySelections: [] });
+            }
+        }
+        
+        function finalizeOccupationSelection(occupation, choices) {
+            // Limpar escolhas anteriores
+            data.occupationChoices = choices;
+            
             // Atualizar dados
-            data.character.occupationId = occupationId;
-            data.character.occupation = occupation.name; // Manter compatibilidade
+            data.character.occupationId = occupation.id;
+            data.character.occupation = occupation.name;
             Storage.save(data);
             
             // Atualizar UI
@@ -596,6 +629,8 @@ var Pages = (function() {
         function clearOccupation() {
             data.character.occupationId = '';
             data.character.occupation = '';
+            // Limpar escolhas de perícias
+            data.occupationChoices = { choiceSelections: [], anySelections: [] };
             Storage.save(data);
             
             var selectorBtn = container.querySelector('#btn-select-occupation');
@@ -608,6 +643,262 @@ var Pages = (function() {
             
             closeOccupationModal();
             Utils.showToast('Ocupação removida', 'info');
+        }
+        
+        // ========================================
+        // MODAL DE ESCOLHA DE PERÍCIAS OPCIONAIS
+        // ========================================
+        var skillChoiceModal = container.querySelector('#skill-choice-modal');
+        var skillChoiceBody = container.querySelector('#skill-choice-body');
+        var skillChoiceOccName = container.querySelector('#skill-choice-occupation-name');
+        var skillChoiceConfirm = container.querySelector('#skill-choice-confirm');
+        var skillChoiceCancel = container.querySelector('#skill-choice-cancel');
+        var pendingOccupation = null;
+        var pendingChoicesData = null;
+        var currentSelections = { choiceSelections: [], anySelections: [] };
+        
+        function openSkillChoiceModal(occupation, pendingChoices) {
+            pendingOccupation = occupation;
+            pendingChoicesData = pendingChoices;
+            currentSelections = { choiceSelections: [], anySelections: [] };
+            
+            if (skillChoiceOccName) {
+                skillChoiceOccName.textContent = occupation.name;
+            }
+            
+            // Renderizar slots de escolha
+            renderSkillChoiceSlots(pendingChoices);
+            
+            closeOccupationModal();
+            if (skillChoiceModal) {
+                skillChoiceModal.classList.add('open');
+            }
+            updateSkillChoiceConfirmButton();
+        }
+        
+        function closeSkillChoiceModal() {
+            if (skillChoiceModal) {
+                skillChoiceModal.classList.remove('open');
+            }
+            pendingOccupation = null;
+            pendingChoicesData = null;
+        }
+        
+        function renderSkillChoiceSlots(pendingChoices) {
+            if (!skillChoiceBody) return;
+            
+            var html = '';
+            
+            // Mostrar perícias fixas (informativo)
+            var fixedSkills = [];
+            for (var i = 0; i < pendingOccupation.skills.length; i++) {
+                var skill = pendingOccupation.skills[i];
+                if (skill.type === 'fixed') {
+                    var skillData = Data.getSkillById(skill.id);
+                    var name = skillData ? skillData.name : skill.id;
+                    if (skill.specialization) {
+                        name += ' (' + skill.specialization + ')';
+                    }
+                    fixedSkills.push(name);
+                }
+            }
+            
+            if (fixedSkills.length > 0) {
+                html += '<div class="skill-choice-section">\
+                    <h4 class="skill-choice-section__title">📌 Perícias Obrigatórias</h4>\
+                    <div class="skill-choice-fixed">' + fixedSkills.join(', ') + '</div>\
+                </div>';
+            }
+            
+            // Renderizar slots de escolha específica
+            for (var j = 0; j < pendingChoices.choiceSlots.length; j++) {
+                var slot = pendingChoices.choiceSlots[j];
+                html += renderChoiceSlot(slot, j, 'choice');
+            }
+            
+            // Renderizar slots de perícia livre
+            for (var k = 0; k < pendingChoices.anySlots.length; k++) {
+                var anySlot = pendingChoices.anySlots[k];
+                html += renderAnySlot(anySlot, k);
+            }
+            
+            skillChoiceBody.innerHTML = html;
+            
+            // Adicionar eventos aos selects
+            setupSkillChoiceEvents();
+        }
+        
+        function renderChoiceSlot(slot, index, type) {
+            var html = '<div class="skill-choice-section">\
+                <h4 class="skill-choice-section__title">🎯 ' + slot.label + '</h4>\
+                <div class="skill-choice-selects" data-slot-index="' + index + '" data-slot-type="choice" data-count="' + slot.count + '">';
+            
+            for (var i = 0; i < slot.count; i++) {
+                html += '<select class="form-select skill-choice-select" data-choice-index="' + i + '">\
+                    <option value="">-- Selecionar --</option>';
+                
+                for (var j = 0; j < slot.from.length; j++) {
+                    var skillId = slot.from[j];
+                    var skillData = Data.getSkillById(skillId);
+                    var skillName = skillData ? skillData.name : skillId;
+                    html += '<option value="' + skillId + '">' + skillName + '</option>';
+                }
+                
+                html += '</select>';
+            }
+            
+            html += '</div></div>';
+            return html;
+        }
+        
+        function renderAnySlot(slot, index) {
+            // Obter lista de todas as perícias (excluindo as já fixas)
+            var allSkills = Data.baseSkills;
+            var fixedIds = [];
+            for (var i = 0; i < pendingOccupation.skills.length; i++) {
+                var skill = pendingOccupation.skills[i];
+                if (skill.type === 'fixed' && skill.id) {
+                    fixedIds.push(skill.id);
+                }
+            }
+            
+            var html = '<div class="skill-choice-section">\
+                <h4 class="skill-choice-section__title">✨ ' + slot.label + '</h4>\
+                <div class="skill-choice-selects" data-slot-index="' + index + '" data-slot-type="any" data-count="' + slot.count + '">';
+            
+            for (var j = 0; j < slot.count; j++) {
+                html += '<select class="form-select skill-choice-select skill-choice-any" data-any-index="' + j + '">\
+                    <option value="">-- Selecionar --</option>';
+                
+                // Agrupar por categoria
+                var categories = Data.skillCategories;
+                var sortedCatKeys = Object.keys(categories).sort(function(a, b) {
+                    return categories[a].order - categories[b].order;
+                });
+                
+                for (var c = 0; c < sortedCatKeys.length; c++) {
+                    var catKey = sortedCatKeys[c];
+                    var cat = categories[catKey];
+                    var catSkills = allSkills.filter(function(s) { 
+                        return s.category === catKey && fixedIds.indexOf(s.id) === -1; 
+                    });
+                    
+                    if (catSkills.length > 0) {
+                        html += '<optgroup label="' + cat.name + '">';
+                        for (var k = 0; k < catSkills.length; k++) {
+                            html += '<option value="' + catSkills[k].id + '">' + catSkills[k].name + '</option>';
+                        }
+                        html += '</optgroup>';
+                    }
+                }
+                
+                html += '</select>';
+            }
+            
+            html += '</div></div>';
+            return html;
+        }
+        
+        function setupSkillChoiceEvents() {
+            var selects = skillChoiceBody.querySelectorAll('.skill-choice-select');
+            selects.forEach(function(select) {
+                select.addEventListener('change', function() {
+                    updateCurrentSelections();
+                    updateSkillChoiceConfirmButton();
+                    // Desabilitar opções já selecionadas em outros selects do mesmo slot
+                    updateSelectOptions();
+                });
+            });
+        }
+        
+        function updateSelectOptions() {
+            // Dentro de cada slot, desabilitar opções já selecionadas
+            var sections = skillChoiceBody.querySelectorAll('.skill-choice-selects');
+            sections.forEach(function(section) {
+                var selects = section.querySelectorAll('.skill-choice-select');
+                var selectedValues = [];
+                selects.forEach(function(s) {
+                    if (s.value) selectedValues.push(s.value);
+                });
+                
+                selects.forEach(function(s) {
+                    var options = s.querySelectorAll('option');
+                    options.forEach(function(opt) {
+                        if (opt.value && opt.value !== s.value) {
+                            opt.disabled = selectedValues.indexOf(opt.value) !== -1;
+                        }
+                    });
+                });
+            });
+        }
+        
+        function updateCurrentSelections() {
+            currentSelections = { choiceSelections: [], anySelections: [] };
+            
+            // Coletar choice selections
+            var choiceSections = skillChoiceBody.querySelectorAll('[data-slot-type="choice"]');
+            choiceSections.forEach(function(section) {
+                var selects = section.querySelectorAll('.skill-choice-select');
+                selects.forEach(function(s) {
+                    if (s.value) {
+                        currentSelections.choiceSelections.push(s.value);
+                    }
+                });
+            });
+            
+            // Coletar any selections
+            var anySections = skillChoiceBody.querySelectorAll('[data-slot-type="any"]');
+            anySections.forEach(function(section) {
+                var selects = section.querySelectorAll('.skill-choice-select');
+                selects.forEach(function(s) {
+                    if (s.value) {
+                        currentSelections.anySelections.push(s.value);
+                    }
+                });
+            });
+        }
+        
+        function updateSkillChoiceConfirmButton() {
+            if (!skillChoiceConfirm || !pendingChoicesData) return;
+            
+            // Calcular total necessário
+            var totalChoiceNeeded = 0;
+            var totalAnyNeeded = 0;
+            
+            for (var i = 0; i < pendingChoicesData.choiceSlots.length; i++) {
+                totalChoiceNeeded += pendingChoicesData.choiceSlots[i].count;
+            }
+            for (var j = 0; j < pendingChoicesData.anySlots.length; j++) {
+                totalAnyNeeded += pendingChoicesData.anySlots[j].count;
+            }
+            
+            var isComplete = currentSelections.choiceSelections.length >= totalChoiceNeeded &&
+                            currentSelections.anySelections.length >= totalAnyNeeded;
+            
+            skillChoiceConfirm.disabled = !isComplete;
+        }
+        
+        function confirmSkillChoices() {
+            if (!pendingOccupation) return;
+            finalizeOccupationSelection(pendingOccupation, currentSelections);
+            closeSkillChoiceModal();
+        }
+        
+        // Eventos do modal de escolha de perícias
+        if (skillChoiceConfirm) {
+            skillChoiceConfirm.addEventListener('click', confirmSkillChoices);
+        }
+        
+        if (skillChoiceCancel) {
+            skillChoiceCancel.addEventListener('click', closeSkillChoiceModal);
+        }
+        
+        if (skillChoiceModal) {
+            skillChoiceModal.addEventListener('click', function(e) {
+                if (e.target === skillChoiceModal) {
+                    closeSkillChoiceModal();
+                }
+            });
         }
         
         // Eventos
@@ -721,6 +1012,7 @@ var Pages = (function() {
     function renderPericias(container, data) {
         if (!data.skills) data.skills = {};
         if (!data.customSkills) data.customSkills = [];
+        if (!data.occupationChoices) data.occupationChoices = { choiceSelections: [], anySelections: [] };
         
         var attributes = data.attributes || {};
         var derived = data.derived || {};
@@ -734,7 +1026,8 @@ var Pages = (function() {
         var occupationFormula = occupation && occupation.formula ? 
             (occupation.formula.type === 'choice' ? occupation.formula.label : occupation.formula.calculation.replace(/\\*/g, '×')) : 
             'EDU × 4';
-        var occupationSkillIds = occupation ? Data.getOccupationSkillIds(occupation) : [];
+        // Passa as escolhas do jogador para obter apenas as perícias efetivamente ocupacionais
+        var occupationSkillIds = occupation ? Data.getOccupationSkillIds(occupation, data.occupationChoices) : [];
         
         container.innerHTML = '\
         <div class="page-pericias fade-in">\
