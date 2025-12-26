@@ -1,0 +1,1281 @@
+/* ============================================
+   CALL OF CTHULHU — SISTEMA DE ROLAGEM DE DADOS
+   Estilos para rolagens, resultados e criação
+   ============================================ */
+
+/* ============================================
+   CAIXA DE RESULTADO FLUTUANTE
+   ============================================ */
+
+.dice-result-box {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 320px;
+    background: var(--color-bg-card-solid);
+    border: 2px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-abyss), var(--glow-lantern);
+    z-index: var(--z-toast);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    transition: all var(--transition-normal);
+}
+
+.dice-result-box.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.dice-result-box__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.dice-result-box__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.dice-result-box__close {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 var(--spacing-xs);
+    line-height: 1;
+    transition: color var(--transition-fast);
+}
+
+.dice-result-box__close:hover {
+    color: var(--color-text-primary);
+}
+
+.dice-result-box__body {
+    padding: var(--spacing-md);
+}
+
+.dice-result-box__roll {
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.dice-result-box__roll-value {
+    display: block;
+    font-family: var(--font-family-heading);
+    font-size: 3rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    color: var(--color-text-primary);
+}
+
+.dice-result-box__roll-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    margin-top: var(--spacing-xs);
+}
+
+.dice-result-box__target {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+}
+
+.dice-result-box__target-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.dice-result-box__target-values {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.dice-result-box__target-values span {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.target-regular {
+    background: rgba(212, 196, 168, 0.15);
+    color: var(--color-text-primary);
+}
+
+.target-hard {
+    background: rgba(232, 169, 70, 0.2);
+    color: var(--color-flame);
+}
+
+.target-extreme {
+    background: rgba(139, 58, 58, 0.2);
+    color: var(--color-blood-fresh);
+}
+
+.dice-result-box__modifier {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background: rgba(90, 74, 122, 0.15);
+    border-radius: var(--radius-md);
+}
+
+.modifier-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.modifier-dice {
+    display: flex;
+    gap: var(--spacing-xs);
+}
+
+.tens-die {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+}
+
+.tens-die.chosen {
+    background: var(--color-amber);
+    border-color: var(--color-flame);
+    color: var(--color-void);
+    box-shadow: 0 0 10px rgba(232, 169, 70, 0.5);
+}
+
+.dice-result-box__result {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-sm);
+}
+
+.result-icon {
+    font-size: 1.5rem;
+}
+
+.result-text {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+/* Cores de resultado */
+.dice-result-box.roll-critical .dice-result-box__result {
+    background: linear-gradient(135deg, rgba(232, 169, 70, 0.3), rgba(212, 148, 58, 0.2));
+    border: 1px solid var(--color-flame);
+}
+
+.dice-result-box.roll-critical .dice-result-box__roll-value {
+    color: var(--color-flame);
+    text-shadow: 0 0 20px rgba(232, 169, 70, 0.5);
+}
+
+.dice-result-box.roll-extreme .dice-result-box__result {
+    background: rgba(232, 169, 70, 0.15);
+    border: 1px solid var(--color-amber);
+}
+
+.dice-result-box.roll-extreme .dice-result-box__roll-value {
+    color: var(--color-amber);
+}
+
+.dice-result-box.roll-hard .dice-result-box__result {
+    background: rgba(74, 106, 74, 0.2);
+    border: 1px solid var(--color-sanity);
+}
+
+.dice-result-box.roll-hard .dice-result-box__roll-value {
+    color: #6a9a6a;
+}
+
+.dice-result-box.roll-success .dice-result-box__result {
+    background: rgba(74, 106, 74, 0.15);
+    border: 1px solid var(--color-sanity);
+}
+
+.dice-result-box.roll-success .dice-result-box__roll-value {
+    color: #5a8a5a;
+}
+
+.dice-result-box.roll-fail .dice-result-box__result {
+    background: rgba(100, 90, 80, 0.2);
+    border: 1px solid var(--color-text-muted);
+}
+
+.dice-result-box.roll-fail .dice-result-box__roll-value {
+    color: var(--color-text-muted);
+}
+
+.dice-result-box.roll-fumble .dice-result-box__result {
+    background: linear-gradient(135deg, rgba(139, 58, 58, 0.4), rgba(107, 45, 45, 0.3));
+    border: 1px solid var(--color-blood-fresh);
+    animation: fumblePulse 0.5s ease-in-out 3;
+}
+
+.dice-result-box.roll-fumble .dice-result-box__roll-value {
+    color: var(--color-blood-fresh);
+    text-shadow: 0 0 20px rgba(139, 58, 58, 0.5);
+}
+
+@keyframes fumblePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+/* Seção de dano */
+.dice-result-box__damage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-md);
+    background: rgba(139, 58, 58, 0.15);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(139, 58, 58, 0.3);
+}
+
+.damage-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.damage-value {
+    font-family: var(--font-family-heading);
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-blood-fresh);
+}
+
+.damage-critical {
+    font-size: var(--font-size-sm);
+    color: var(--color-flame);
+    font-weight: var(--font-weight-medium);
+}
+
+.damage-breakdown {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-mono);
+}
+
+/* Defeito de arma */
+.dice-result-box__malfunction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    background: rgba(232, 169, 70, 0.2);
+    border: 1px solid var(--color-flame);
+    border-radius: var(--radius-md);
+    margin-top: var(--spacing-sm);
+    animation: malfunctionBlink 0.3s ease-in-out 3;
+}
+
+.malfunction-icon {
+    font-size: 1.2rem;
+}
+
+.malfunction-text {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-flame);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+@keyframes malfunctionBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* ============================================
+   CONTROLE DE MODIFICADORES FLUTUANTE
+   ============================================ */
+
+.dice-modifier-control {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: var(--color-bg-card-solid);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-deep);
+    z-index: var(--z-sticky);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+/* Estado colapsado (padrão) */
+.dice-modifier-control.collapsed {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.dice-modifier-control.collapsed:hover {
+    border-color: var(--color-border-glow);
+    box-shadow: var(--glow-focus);
+}
+
+.dice-modifier-control.collapsed .dice-modifier-control__content {
+    opacity: 0;
+    visibility: hidden;
+    position: absolute;
+}
+
+.dice-modifier-control.collapsed .dice-modifier-control__toggle {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Estado expandido */
+.dice-modifier-control.expanded {
+    padding: var(--spacing-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.dice-modifier-control.expanded .dice-modifier-control__content {
+    opacity: 1;
+    visibility: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.dice-modifier-control.expanded .dice-modifier-control__toggle {
+    position: absolute;
+    top: var(--spacing-xs);
+    right: var(--spacing-xs);
+    opacity: 0.6;
+}
+
+.dice-modifier-control.expanded .dice-modifier-control__toggle:hover {
+    opacity: 1;
+}
+
+/* Botão de toggle */
+.dice-modifier-control__toggle {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.dice-modifier-control.expanded .dice-modifier-control__toggle {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+}
+
+.dice-modifier-control__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
+    border-bottom: 1px solid var(--color-border-default);
+    width: 100%;
+    justify-content: center;
+    padding-right: var(--spacing-lg);
+}
+
+.dice-icon {
+    font-size: 1.2rem;
+}
+
+.dice-modifier-control__title {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.dice-modifier-control__body {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.btn-modifier {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-default);
+    background: var(--color-bg-input);
+    color: var(--color-text-primary);
+    font-size: 1.2rem;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-modifier:hover {
+    border-color: var(--color-border-glow);
+    box-shadow: var(--glow-focus);
+}
+
+.btn-modifier.btn-bonus:hover {
+    border-color: var(--color-sanity);
+    background: rgba(74, 106, 74, 0.2);
+}
+
+.btn-modifier.btn-penalty:hover {
+    border-color: var(--color-blood-fresh);
+    background: rgba(139, 58, 58, 0.2);
+}
+
+.dice-modifier-display {
+    min-width: 90px;
+    text-align: center;
+    font-weight: var(--font-weight-medium);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, 0.2);
+    transition: all var(--transition-fast);
+}
+
+.dice-modifier-display.bonus {
+    background: rgba(74, 106, 74, 0.2);
+    color: #6a9a6a;
+}
+
+.dice-modifier-display.penalty {
+    background: rgba(139, 58, 58, 0.2);
+    color: var(--color-blood-fresh);
+}
+
+.btn-reset {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-default);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-reset:hover {
+    border-color: var(--color-border-glow);
+    color: var(--color-text-primary);
+}
+
+/* ============================================
+   ITENS CLICÁVEIS PARA ROLAGEM
+   ============================================ */
+
+.rollable {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    position: relative;
+}
+
+.rollable::after {
+    content: '🎲';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    font-size: 0.8rem;
+    transition: opacity var(--transition-fast);
+}
+
+.rollable:hover {
+    color: var(--color-flame);
+    text-shadow: 0 0 8px rgba(232, 169, 70, 0.3);
+}
+
+.rollable:hover::after {
+    opacity: 1;
+}
+
+.skill-item.rollable:hover,
+.combat-skill.rollable:hover,
+.attribute-box.rollable:hover,
+.weapon-card.rollable:hover {
+    border-color: var(--color-border-glow);
+    box-shadow: var(--glow-focus);
+}
+
+/* Animação de rolagem */
+@keyframes diceRoll {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    50% { transform: rotate(-15deg); }
+    75% { transform: rotate(10deg); }
+    100% { transform: rotate(0deg); }
+}
+
+.rolling {
+    animation: diceRoll 0.3s ease-in-out;
+}
+
+/* ============================================
+   CRIAÇÃO DE PERSONAGEM - ROLAGEM
+   ============================================ */
+
+.character-creation-roller {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+}
+
+.creation-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.creation-header h2 {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-2xl);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.creation-header p {
+    color: var(--color-text-muted);
+}
+
+.creation-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+}
+
+.creation-group {
+    background: var(--color-bg-card-solid);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+}
+
+.creation-group__header {
+    text-align: center;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.creation-group__header h3 {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    color: var(--color-flame);
+    margin-bottom: var(--spacing-xs);
+}
+
+.creation-group__hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.creation-values {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.creation-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-md);
+    background: var(--color-bg-input);
+    border: 2px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    cursor: grab;
+    transition: all var(--transition-fast);
+    min-width: 80px;
+}
+
+.creation-value:hover {
+    border-color: var(--color-border-glow);
+    box-shadow: var(--glow-focus);
+}
+
+.creation-value.selected {
+    border-color: var(--color-flame);
+    background: rgba(232, 169, 70, 0.1);
+}
+
+.creation-value.assigned {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.creation-value.dragging {
+    opacity: 0.5;
+    transform: scale(1.05);
+}
+
+.creation-value__number {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.creation-value__dice {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-mono);
+}
+
+.creation-slots {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.creation-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-md);
+    background: rgba(0, 0, 0, 0.2);
+    border: 2px dashed var(--color-border-default);
+    border-radius: var(--radius-lg);
+    min-width: 80px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.creation-slot:hover {
+    border-color: var(--color-border-glow);
+    background: rgba(232, 169, 70, 0.05);
+}
+
+.creation-slot.drag-over {
+    border-color: var(--color-flame);
+    background: rgba(232, 169, 70, 0.15);
+    border-style: solid;
+}
+
+.creation-slot.filled {
+    border-style: solid;
+    border-color: var(--color-sanity);
+    background: rgba(74, 106, 74, 0.1);
+}
+
+.slot-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    margin-bottom: var(--spacing-xs);
+}
+
+.slot-value {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.creation-slot.filled .slot-value {
+    color: var(--color-flame);
+}
+
+/* Grupo de Sorte */
+.creation-group--luck {
+    background: linear-gradient(135deg, var(--color-bg-card-solid), rgba(154, 107, 40, 0.1));
+    border-color: var(--color-gold-old);
+}
+
+.creation-luck-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+}
+
+.luck-icon {
+    font-size: 2rem;
+}
+
+.luck-number {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-luck);
+}
+
+.luck-dice {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-mono);
+}
+
+/* Ações */
+.creation-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--color-border-default);
+}
+
+.creation-actions .btn {
+    padding: var(--spacing-sm) var(--spacing-xl);
+}
+
+/* ============================================
+   ATRIBUTOS CLICÁVEIS
+   ============================================ */
+
+.attribute-stat.rollable {
+    cursor: pointer;
+}
+
+.attribute-stat.rollable:hover .attribute-stat__value {
+    color: var(--color-flame);
+}
+
+/* ============================================
+   PERÍCIAS CLICÁVEIS
+   ============================================ */
+
+.skill-item {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.skill-item:hover {
+    background: rgba(232, 169, 70, 0.08);
+    border-color: var(--color-border-glow);
+}
+
+.skill-item:active {
+    transform: scale(0.98);
+}
+
+/* ============================================
+   ARMAS CLICÁVEIS
+   ============================================ */
+
+.weapon-card {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.weapon-card:hover {
+    border-color: var(--color-border-glow);
+    box-shadow: var(--glow-focus);
+}
+
+/* ============================================
+   SELETOR DE DISTÂNCIA PARA ARMAS
+   ============================================ */
+
+.weapon-card__range {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) 0;
+    border-top: 1px solid var(--color-border-default);
+    border-bottom: 1px solid var(--color-border-default);
+    margin: var(--spacing-xs) 0;
+}
+
+.weapon-card__range-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.weapon-card__range-selector {
+    display: flex;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+}
+
+.btn-range {
+    flex: 1;
+    min-width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-bg-tertiary);
+    border: 2px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-range:hover {
+    border-color: var(--color-border-glow);
+    background: rgba(232, 169, 70, 0.1);
+}
+
+.btn-range.active {
+    border-color: var(--color-flame);
+    background: rgba(232, 169, 70, 0.2);
+    box-shadow: 0 0 10px rgba(232, 169, 70, 0.3);
+}
+
+.btn-range .range-name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.btn-range .range-damage {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    font-family: var(--font-family-mono);
+    color: var(--color-blood-fresh);
+}
+
+.btn-range .range-distance {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.btn-range.active .range-name {
+    color: var(--color-flame);
+}
+
+.btn-range.active .range-damage {
+    color: var(--color-flame);
+}
+
+/* ============================================
+   RESULTADO - PERÍCIA E DANO BASE
+   ============================================ */
+
+.dice-result-box__skill-used {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(90, 74, 122, 0.15);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+}
+
+.skill-used-label {
+    color: var(--color-text-muted);
+}
+
+.skill-used-name {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+.damage-base {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-mono);
+    margin-top: var(--spacing-xs);
+}
+
+/* ============================================
+   MODAL DE ROLAGEM RÁPIDA
+   ============================================ */
+
+.quick-roll-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: var(--color-bg-card-solid);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-abyss);
+    z-index: var(--z-modal);
+    padding: var(--spacing-xl);
+    min-width: 300px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all var(--transition-normal);
+}
+
+.quick-roll-modal.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.quick-roll-modal__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: calc(var(--z-modal) - 1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+}
+
+.quick-roll-modal__overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Caixa de resultado menor e menos intrusiva */
+    .dice-result-box {
+        width: auto;
+        min-width: 200px;
+        max-width: 260px;
+        right: 10px;
+        left: auto;
+        bottom: 10px;
+        font-size: 0.9em;
+    }
+    
+    .dice-result-box__header {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+    
+    .dice-result-box__title {
+        font-size: var(--font-size-base);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 180px;
+    }
+    
+    .dice-result-box__close {
+        font-size: 1.2rem;
+        padding: 0;
+    }
+    
+    .dice-result-box__body {
+        padding: var(--spacing-sm);
+    }
+    
+    .dice-result-box__roll {
+        margin-bottom: var(--spacing-sm);
+    }
+    
+    .dice-result-box__roll-value {
+        font-size: 2rem;
+    }
+    
+    .dice-result-box__roll-label {
+        font-size: var(--font-size-xs);
+        margin-top: 2px;
+    }
+    
+    .dice-result-box__target {
+        padding: var(--spacing-xs);
+        margin-bottom: var(--spacing-sm);
+        gap: var(--spacing-xs);
+    }
+    
+    .dice-result-box__target-label {
+        font-size: var(--font-size-xs);
+    }
+    
+    .dice-result-box__target-values span {
+        padding: 2px var(--spacing-xs);
+        font-size: var(--font-size-xs);
+    }
+    
+    .dice-result-box__modifier {
+        padding: var(--spacing-xs);
+        margin-bottom: var(--spacing-sm);
+    }
+    
+    .modifier-label {
+        font-size: var(--font-size-xs);
+    }
+    
+    .tens-die {
+        width: 28px;
+        height: 28px;
+        font-size: var(--font-size-sm);
+    }
+    
+    .dice-result-box__result {
+        padding: var(--spacing-sm);
+        margin-bottom: var(--spacing-xs);
+    }
+    
+    .result-icon {
+        font-size: 1.1rem;
+    }
+    
+    .result-text {
+        font-size: var(--font-size-base);
+    }
+    
+    .dice-result-box__damage {
+        padding: var(--spacing-sm);
+    }
+    
+    .damage-value {
+        font-size: 1.4rem;
+    }
+    
+    .dice-result-box__skill-used {
+        padding: 2px var(--spacing-xs);
+        margin-bottom: var(--spacing-xs);
+        font-size: var(--font-size-xs);
+    }
+    
+    /* Botão de modificador - mais compacto e ajustado */
+    .dice-modifier-control {
+        bottom: 10px;
+        left: 10px;
+        top: auto;
+    }
+    
+    .dice-modifier-control.collapsed {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .dice-modifier-control__toggle {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+    
+    .dice-modifier-control.expanded {
+        padding: var(--spacing-xs);
+        gap: var(--spacing-xs);
+    }
+    
+    .dice-modifier-control.expanded .dice-modifier-control__toggle {
+        width: 20px;
+        height: 20px;
+        font-size: 0.85rem;
+        top: 4px;
+        right: 4px;
+    }
+    
+    .dice-modifier-control__header {
+        display: none;
+    }
+    
+    .dice-modifier-control__body {
+        gap: var(--spacing-xs);
+    }
+    
+    .btn-modifier {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+    
+    .dice-modifier-display {
+        min-width: 70px;
+        font-size: var(--font-size-sm);
+        padding: 2px var(--spacing-xs);
+    }
+    
+    .btn-reset {
+        width: 24px;
+        height: 24px;
+        font-size: 0.85rem;
+    }
+    
+    .creation-values {
+        gap: var(--spacing-sm);
+    }
+    
+    .creation-value {
+        min-width: 60px;
+        padding: var(--spacing-sm);
+    }
+    
+    .creation-value__number {
+        font-size: var(--font-size-xl);
+    }
+    
+    .creation-slots {
+        gap: var(--spacing-sm);
+    }
+    
+    .creation-slot {
+        min-width: 60px;
+        padding: var(--spacing-sm);
+    }
+}
+
+/* ============================================
+   REGRAS DE CRIAÇÃO
+   ============================================ */
+
+.creation-rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-md);
+}
+
+.creation-rule {
+    padding: var(--spacing-md);
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+}
+
+.creation-rule h4 {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-base);
+    color: var(--color-flame);
+    margin-bottom: var(--spacing-sm);
+}
+
+.creation-rule p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.creation-rule strong {
+    color: var(--color-text-primary);
+}
+
+/* ============================================
+   ESTILOS PARA ROLAGENS EM PERÍCIAS/ATRIBUTOS
+   ============================================ */
+
+.rollable-skill,
+.rollable-attr {
+    position: relative;
+    transition: all var(--transition-fast);
+}
+
+.rollable-skill:hover,
+.rollable-attr:hover {
+    color: var(--color-flame) !important;
+    text-shadow: 0 0 8px rgba(232, 169, 70, 0.4);
+}
+
+.rollable-skill::before,
+.rollable-attr::before {
+    content: '🎲';
+    position: absolute;
+    left: -1.5em;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    font-size: 0.85em;
+}
+
+.rollable-skill:hover::before,
+.rollable-attr:hover::before {
+    opacity: 0.7;
+}
+
+.rolling {
+    animation: diceRoll 0.3s ease-in-out;
+}
+
+/* ============================================
+   ESTILOS PARA PÁGINA DE COMBATE
+   ============================================ */
+
+.combat-skill .skill-name span {
+    transition: color var(--transition-fast);
+}
+
+.combat-skill .skill-name span:hover {
+    color: var(--color-flame);
+}
+
+/* ============================================
+   ANIMAÇÕES
+   ============================================ */
+
+@keyframes diceRoll {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(15deg) scale(1.05); }
+    50% { transform: rotate(-15deg) scale(1.05); }
+    75% { transform: rotate(10deg) scale(1.02); }
+    100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes resultAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(232, 169, 70, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(232, 169, 70, 0.6);
+    }
+}

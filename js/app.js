@@ -16,6 +16,12 @@ var App = (function() {
         // Carrega dados
         state.investigator = Storage.load();
         
+        // Inicializa sistema de dados
+        if (typeof Dice !== 'undefined') {
+            Dice.init();
+            console.log('🎲 Sistema de rolagem inicializado!');
+        }
+        
         // Configura navegação
         setupNavigation();
         
@@ -77,6 +83,32 @@ var App = (function() {
                     break;
                 case 'combate':
                     Pages.renderCombate(container, state.investigator);
+                    break;
+                case 'criacao':
+                    Pages.renderCriacao(container, state.investigator, function(newData) {
+                        // Callback quando a criação for confirmada
+                        if (newData) {
+                            state.investigator.attributes = {
+                                str: newData.str,
+                                con: newData.con,
+                                dex: newData.dex,
+                                app: newData.app,
+                                pow: newData.pow,
+                                siz: newData.siz,
+                                int: newData.int,
+                                edu: newData.edu
+                            };
+                            state.investigator.derived.luck = {
+                                current: newData.luck,
+                                starting: newData.luck
+                            };
+                            // Recalcula valores derivados
+                            Calculator.recalcDerived(state.investigator);
+                            Storage.save(state.investigator);
+                            Utils.showToast('Características aplicadas! Vá para Perícias para continuar.', 'success');
+                            window.location.hash = 'pericias';
+                        }
+                    });
                     break;
                 default:
                     Pages.renderPersonagem(container, state.investigator);

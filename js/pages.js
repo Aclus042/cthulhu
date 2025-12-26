@@ -1999,6 +1999,88 @@ var Pages = (function() {
         });
         
         // ========================================
+        // CLICK-TO-ROLL: PERÍCIAS
+        // ========================================
+        
+        var skillRows = container.querySelectorAll('.skill-row');
+        skillRows.forEach(function(row) {
+            var nameEl = row.querySelector('.skill-row__title');
+            if (nameEl) {
+                nameEl.classList.add('rollable-skill');
+                nameEl.title = 'Clique para rolar';
+                nameEl.style.cursor = 'pointer';
+                
+                nameEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    var skillId = row.getAttribute('data-skill-id');
+                    var skill = Data.getSkillById(skillId);
+                    if (!skill) return;
+                    
+                    var valueInput = row.querySelector('.skill-control__value');
+                    var skillValue = parseInt(valueInput.value) || 0;
+                    
+                    // Rola o teste usando o sistema Dice
+                    if (typeof Dice !== 'undefined') {
+                        var result = Dice.rollTest({
+                            name: skill.name,
+                            target: skillValue,
+                            bonusDice: Dice.getBonusDice(),
+                            type: 'skill'
+                        });
+                        
+                        // Exibe o resultado
+                        Dice.showResultBox(result);
+                        
+                        // Efeito visual
+                        nameEl.classList.add('rolling');
+                        setTimeout(function() { nameEl.classList.remove('rolling'); }, 300);
+                    }
+                });
+            }
+        });
+        
+        // ========================================
+        // CLICK-TO-ROLL: ATRIBUTOS
+        // ========================================
+        
+        var attrBoxes = container.querySelectorAll('.attribute-box');
+        attrBoxes.forEach(function(box) {
+            var attrName = box.querySelector('.attr-name');
+            if (attrName) {
+                attrName.classList.add('rollable-attr');
+                attrName.title = 'Clique para rolar';
+                attrName.style.cursor = 'pointer';
+                
+                attrName.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    var attrKey = box.getAttribute('data-attr-key');
+                    var attrLabel = attrName.textContent;
+                    var valueInput = box.querySelector('.attr-control__value');
+                    var attrValue = parseInt(valueInput.value) || 0;
+                    
+                    // Rola o teste usando o sistema Dice
+                    if (typeof Dice !== 'undefined') {
+                        var result = Dice.rollTest({
+                            name: attrLabel,
+                            target: attrValue,
+                            bonusDice: Dice.getBonusDice(),
+                            type: 'attribute'
+                        });
+                        
+                        // Exibe o resultado
+                        Dice.showResultBox(result);
+                        
+                        // Efeito visual
+                        attrName.classList.add('rolling');
+                        setTimeout(function() { attrName.classList.remove('rolling'); }, 300);
+                    }
+                });
+            }
+        });
+
+        // ========================================
         // PERÍCIAS PERSONALIZADAS
         // ========================================
         
@@ -2691,6 +2773,12 @@ var Pages = (function() {
             }
             var currentAmmo = weapon.currentAmmo !== undefined ? weapon.currentAmmo : ammoMax;
             
+            // Verifica se arma tem dano por distância
+            var hasRangeDamage = typeof Dice !== 'undefined' && Dice.hasRangeBasedDamage(weapon);
+            var rangeDamage = hasRangeDamage ? Dice.parseRangeDamage(weapon.damage) : null;
+            var rangeDistance = hasRangeDamage ? Dice.parseRangeDistance(weapon.range) : null;
+            var selectedRange = weapon.selectedRange || 'short';
+            
             html += '\
             <div class="weapon-card" data-weapon-index="' + index + '">\
                 <div class="weapon-card__header">\
@@ -2705,6 +2793,27 @@ var Pages = (function() {
                         <span class="value-extreme">' + Calculator.calcFifth(skillValue) + '</span>\
                     </div>\
                 </div>\
+                ' + (hasRangeDamage ? '\
+                <div class="weapon-card__range">\
+                    <span class="weapon-card__range-label">📏 Distância do Disparo</span>\
+                    <div class="weapon-card__range-selector" data-weapon-index="' + index + '">\
+                        <button class="btn btn-range' + (selectedRange === 'short' ? ' active' : '') + '" data-range="short" data-weapon-index="' + index + '">\
+                            <span class="range-name">Curta</span>\
+                            <span class="range-damage">' + (rangeDamage ? rangeDamage.short : '') + '</span>\
+                            <span class="range-distance">' + (rangeDistance ? rangeDistance.short + 'm' : '') + '</span>\
+                        </button>\
+                        <button class="btn btn-range' + (selectedRange === 'medium' ? ' active' : '') + '" data-range="medium" data-weapon-index="' + index + '">\
+                            <span class="range-name">Média</span>\
+                            <span class="range-damage">' + (rangeDamage ? rangeDamage.medium : '') + '</span>\
+                            <span class="range-distance">' + (rangeDistance ? rangeDistance.medium + 'm' : '') + '</span>\
+                        </button>\
+                        <button class="btn btn-range' + (selectedRange === 'long' ? ' active' : '') + '" data-range="long" data-weapon-index="' + index + '">\
+                            <span class="range-name">Longa</span>\
+                            <span class="range-damage">' + (rangeDamage ? rangeDamage.long : '') + '</span>\
+                            <span class="range-distance">' + (rangeDistance ? rangeDistance.long + 'm' : '') + '</span>\
+                        </button>\
+                    </div>\
+                </div>' : '') + '\
                 <div class="weapon-card__actions">\
                     <button class="btn btn-roll-attack" data-weapon-index="' + index + '" data-skill-value="' + skillValue + '">\
                         🎲 Atacar\
@@ -2729,6 +2838,9 @@ var Pages = (function() {
     }
     
     function setupCombateEvents(container, data) {
+        var derived = data.derived || {};
+        var damageBonus = derived.damageBonus || '0';
+        
         // Armadura
         var armorInput = container.querySelector('#armor-value');
         if (armorInput) {
@@ -2738,7 +2850,73 @@ var Pages = (function() {
             });
         }
         
-        // Rolagem de ataque por arma
+        // ========================================
+        // SELETORES DE DISTÂNCIA PARA ARMAS
+        // ========================================
+        
+        var rangeButtons = container.querySelectorAll('.btn-range');
+        rangeButtons.forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                var weaponIndex = parseInt(btn.getAttribute('data-weapon-index'));
+                var range = btn.getAttribute('data-range');
+                
+                // Atualiza a distância selecionada na arma
+                if (data.inventory && data.inventory.weapons && data.inventory.weapons[weaponIndex]) {
+                    data.inventory.weapons[weaponIndex].selectedRange = range;
+                }
+                
+                // Atualiza a UI - remove active de todos os botões do mesmo seletor
+                var selector = btn.parentElement;
+                var buttons = selector.querySelectorAll('.btn-range');
+                buttons.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+            });
+        });
+        
+        // ========================================
+        // CLICK-TO-ROLL: PERÍCIAS DE COMBATE
+        // ========================================
+        
+        var combatSkills = container.querySelectorAll('.combat-skill');
+        combatSkills.forEach(function(skillEl) {
+            var nameEl = skillEl.querySelector('.skill-name span');
+            if (nameEl) {
+                nameEl.classList.add('rollable-skill');
+                nameEl.title = 'Clique para rolar';
+                nameEl.style.cursor = 'pointer';
+                
+                nameEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    var skillName = nameEl.textContent;
+                    var valueEl = skillEl.querySelector('.value-regular');
+                    var skillValue = parseInt(valueEl.textContent) || 0;
+                    
+                    // Rola o teste usando o sistema Dice
+                    if (typeof Dice !== 'undefined') {
+                        var result = Dice.rollTest({
+                            name: skillName,
+                            target: skillValue,
+                            bonusDice: Dice.getBonusDice(),
+                            type: 'skill'
+                        });
+                        
+                        // Exibe o resultado
+                        Dice.showResultBox(result);
+                        
+                        // Efeito visual
+                        nameEl.classList.add('rolling');
+                        setTimeout(function() { nameEl.classList.remove('rolling'); }, 300);
+                    }
+                });
+            }
+        });
+        
+        // ========================================
+        // ROLAGEM DE ATAQUE COM ARMAS
+        // ========================================
+        
         var rollButtons = container.querySelectorAll('.btn-roll-attack');
         rollButtons.forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -2746,44 +2924,131 @@ var Pages = (function() {
                 var skillValue = parseInt(btn.getAttribute('data-skill-value'));
                 var resultDiv = container.querySelector('#roll-result-' + weaponIndex);
                 
-                // Rolar 1D100
-                var roll = Math.floor(Math.random() * 100) + 1;
-                var halfValue = Calculator.calcHalf(skillValue);
-                var fifthValue = Calculator.calcFifth(skillValue);
+                // Obtém dados da arma
+                var weapon = (data.inventory && data.inventory.weapons) ? data.inventory.weapons[weaponIndex] : null;
+                if (!weapon) return;
                 
-                var resultText = '';
-                var resultClass = '';
-                
-                if (roll === 1) {
-                    resultText = '🌟 ' + roll + ' - Crítico!';
-                    resultClass = 'roll-critical';
-                } else if (roll <= fifthValue) {
-                    resultText = '✨ ' + roll + ' - Extremo!';
-                    resultClass = 'roll-extreme';
-                } else if (roll <= halfValue) {
-                    resultText = '✅ ' + roll + ' - Difícil';
-                    resultClass = 'roll-hard';
-                } else if (roll <= skillValue) {
-                    resultText = '✅ ' + roll + ' - Sucesso';
-                    resultClass = 'roll-success';
-                } else if (roll >= 96) {
-                    resultText = '💥 ' + roll + ' - Desastre!';
-                    resultClass = 'roll-fumble';
+                // Usa o sistema Dice para rolar ataque completo
+                if (typeof Dice !== 'undefined') {
+                    var skillId = weapon.skill || 'fighting_brawl';
+                    var skill = Data.getSkillById(skillId);
+                    var skillName = skill ? skill.name : 'Ataque';
+                    
+                    // Obtém a distância selecionada (padrão: curta)
+                    var selectedRange = weapon.selectedRange || 'short';
+                    
+                    var attackResult = Dice.rollAttack({
+                        weapon: weapon,
+                        skillValue: skillValue,
+                        skillName: skillName,
+                        bonusDice: Dice.getBonusDice(),
+                        damageBonus: damageBonus,
+                        selectedRange: selectedRange
+                    });
+                    
+                    // Exibe na caixa flutuante
+                    Dice.showResultBox(attackResult);
+                    
+                    // Também exibe resultado resumido no card
+                    var resultText = '';
+                    var resultClass = attackResult.resultLabel.class;
+                    
+                    resultText = attackResult.resultLabel.icon + ' ' + attackResult.roll.finalRoll + ' - ' + attackResult.resultLabel.text;
+                    
+                    // Se acertou, mostra dano
+                    if (attackResult.isSuccess && attackResult.damage) {
+                        resultText += ' | Dano: ' + attackResult.damage.total;
+                        if (attackResult.isExtreme) {
+                            resultText += ' (x2!)';
+                        }
+                    }
+                    
+                    // Se teve defeito
+                    if (attackResult.hasMalfunction) {
+                        resultText += ' ⚠️ DEFEITO!';
+                    }
+                    
+                    resultDiv.textContent = resultText;
+                    resultDiv.className = 'weapon-card__roll-result ' + resultClass;
+                    
+                    // Animação de fade-in
+                    resultDiv.style.opacity = '0';
+                    setTimeout(function() {
+                        resultDiv.style.opacity = '1';
+                    }, 10);
                 } else {
-                    resultText = '❌ ' + roll + ' - Falha';
-                    resultClass = 'roll-fail';
+                    // Fallback para sistema antigo se Dice não estiver disponível
+                    var roll = Math.floor(Math.random() * 100) + 1;
+                    var halfValue = Calculator.calcHalf(skillValue);
+                    var fifthValue = Calculator.calcFifth(skillValue);
+                    
+                    var resultText = '';
+                    var resultClass = '';
+                    
+                    if (roll === 1) {
+                        resultText = '🌟 ' + roll + ' - Crítico!';
+                        resultClass = 'roll-critical';
+                    } else if (roll <= fifthValue) {
+                        resultText = '✨ ' + roll + ' - Extremo!';
+                        resultClass = 'roll-extreme';
+                    } else if (roll <= halfValue) {
+                        resultText = '✅ ' + roll + ' - Difícil';
+                        resultClass = 'roll-hard';
+                    } else if (roll <= skillValue) {
+                        resultText = '✅ ' + roll + ' - Sucesso';
+                        resultClass = 'roll-success';
+                    } else if (roll >= 96) {
+                        resultText = '💥 ' + roll + ' - Desastre!';
+                        resultClass = 'roll-fumble';
+                    } else {
+                        resultText = '❌ ' + roll + ' - Falha';
+                        resultClass = 'roll-fail';
+                    }
+                    
+                    resultDiv.textContent = resultText;
+                    resultDiv.className = 'weapon-card__roll-result ' + resultClass;
+                    
+                    resultDiv.style.opacity = '0';
+                    setTimeout(function() {
+                        resultDiv.style.opacity = '1';
+                    }, 10);
                 }
-                
-                resultDiv.textContent = resultText;
-                resultDiv.className = 'weapon-card__roll-result ' + resultClass;
-                
-                // Animação de fade-in
-                resultDiv.style.opacity = '0';
-                setTimeout(function() {
-                    resultDiv.style.opacity = '1';
-                }, 10);
             });
         });
+        
+        // ========================================
+        // CLICK-TO-ROLL: ESQUIVA
+        // ========================================
+        
+        var dodgeBox = container.querySelector('.combat-stat-box:nth-child(4)');
+        if (dodgeBox) {
+            var dodgeLabel = dodgeBox.querySelector('.combat-stat-label');
+            if (dodgeLabel) {
+                dodgeLabel.classList.add('rollable-skill');
+                dodgeLabel.title = 'Clique para rolar Esquiva';
+                dodgeLabel.style.cursor = 'pointer';
+                
+                dodgeLabel.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    var dodgeValue = derived.dodge || 0;
+                    
+                    if (typeof Dice !== 'undefined') {
+                        var result = Dice.rollTest({
+                            name: 'Esquiva',
+                            target: dodgeValue,
+                            bonusDice: Dice.getBonusDice(),
+                            type: 'skill'
+                        });
+                        
+                        Dice.showResultBox(result);
+                        
+                        dodgeLabel.classList.add('rolling');
+                        setTimeout(function() { dodgeLabel.classList.remove('rolling'); }, 300);
+                    }
+                });
+            }
+        }
         
         // Botões de munição (-)
         var minusButtons = container.querySelectorAll('.btn-ammo-minus');
@@ -2851,6 +3116,59 @@ var Pages = (function() {
     }
     
     // ========================================
+    // PÁGINA CRIAÇÃO DE PERSONAGEM
+    // ========================================
+    
+    function renderCriacao(container, data, onComplete) {
+        container.innerHTML = '\
+        <div class="page-criacao fade-in">\
+            <div class="section-title">\
+                <span class="icon">🎲</span>\
+                <h2>Criação de Personagem</h2>\
+            </div>\
+            \
+            <div class="card card-cosmic">\
+                <div class="card-header">\
+                    <h3 class="card-title"><span class="icon">📜</span> Rolagem de Características</h3>\
+                </div>\
+                <div class="card-body">\
+                    <div id="character-creation-container"></div>\
+                </div>\
+            </div>\
+            \
+            <div class="card">\
+                <div class="card-header">\
+                    <h3 class="card-title"><span class="icon">📖</span> Regras de Criação</h3>\
+                </div>\
+                <div class="card-body">\
+                    <div class="creation-rules">\
+                        <div class="creation-rule">\
+                            <h4><span class="icon">🎯</span> Grupo A — 3D6 × 5</h4>\
+                            <p>FOR, CON, DES, APA, POD — Os valores podem ser trocados livremente <strong>apenas entre características deste grupo</strong>.</p>\
+                        </div>\
+                        <div class="creation-rule">\
+                            <h4><span class="icon">📐</span> Grupo B — (2D6+6) × 5</h4>\
+                            <p>TAM, INT, EDU — Os valores podem ser trocados livremente <strong>apenas entre características deste grupo</strong>.</p>\
+                        </div>\
+                        <div class="creation-rule">\
+                            <h4><span class="icon">🍀</span> Sorte — 3D6 × 5</h4>\
+                            <p>A Sorte é rolada separadamente e <strong>não pode ser trocada</strong> com nenhuma outra característica.</p>\
+                        </div>\
+                    </div>\
+                </div>\
+            </div>\
+        </div>';
+        
+        // Inicializa o sistema de criação
+        var creationContainer = container.querySelector('#character-creation-container');
+        if (typeof Dice !== 'undefined') {
+            Dice.showCharacterCreation(creationContainer, onComplete);
+        } else {
+            creationContainer.innerHTML = '<p class="text-error">Sistema de dados não disponível.</p>';
+        }
+    }
+    
+    // ========================================
     // API PÚBLICA
     // ========================================
     
@@ -2858,6 +3176,7 @@ var Pages = (function() {
         renderPersonagem: renderPersonagem,
         renderPericias: renderPericias,
         renderInventario: renderInventario,
-        renderCombate: renderCombate
+        renderCombate: renderCombate,
+        renderCriacao: renderCriacao
     };
 })();
